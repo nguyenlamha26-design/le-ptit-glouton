@@ -29,6 +29,12 @@ Tout se fait dans `data.js` :
 - **Annoncer un pays à venir** : ajouter `aVenir: true` (sucette translucide, « bientôt »).
 - **Ajouter un produit** : ajouter une ligne dans `produits`, avec la photo dans `images/produits/`.
 
+## Glou et les films
+
+- **Glou** (`mascotte.js`) : la mascotte, un biscuit voyageur en casque d’aviateur. Il suit la souris des yeux, parle en bulles, réagit aux tampons (il croque !), propose des destinations si le visiteur hésite et ouvre un menu quand on clique sur lui. Ses répliques par pays sont dans `GLOU` (fin de `data.js`).
+- **Films** (`film.js`) : chaque escale a un mini-film animé (paysage en parallaxe, particules, émojis, narration, produits qui s’envolent, « Le saviez-vous ? »). Le décor de chaque pays est réglé dans `SCENES` (fin de `data.js`).
+- **Vos propres vidéos** : ajoutez `video: 'videos/coree.mp4'` à une escale (fichier dans `le-ptit-glouton/videos/`) : la vidéo remplace le paysage dessiné, dans la carte postale et dans le film.
+
 ## Fonctionnalités
 
 - Introduction animée « Du coin de la rue à l’autre bout du monde »

@@ -270,3 +270,56 @@ export const PANIERS = [
   { nom: 'Classique', prix: '50 à 75 $', emoji: '🧺', texte: 'Un vrai voyage : plusieurs pays, sucré et salé, présenté à la main avec ruban et papier de soie.' },
   { nom: 'Premium', prix: '100 à 150 $ et plus', emoji: '👑', texte: 'Le tour du monde complet, pour les grandes occasions et les cadeaux d’entreprise. Composition sur mesure.' },
 ];
+
+// ------------------------------------------------------------------
+// Films animés et répliques de Glou, la mascotte.
+// scene.decor : éléments de paysage (voir DECORS dans film.js), dessinés de l’arrière vers l’avant.
+// scene.particules : petales, feuilles, lanternes, confettis, neige, pluie, braises, bulles, etoiles, sucre.
+// Pour utiliser une vraie vidéo à la place du décor : ajouter video: 'videos/mon-pays.mp4' à l’escale.
+// ------------------------------------------------------------------
+const SCENES = {
+  quebec:          { ciel: ['#1b2a4a', '#e8843a'], decor: ['collines', 'fleuve', 'erables', 'cabane', 'phare'], particules: 'feuilles', emojis: ['🍁', '🥞', '🍯'], accent: '#F5C97A' },
+  coree:           { ciel: ['#1d1a3a', '#f0607e'], decor: ['montagnes', 'tourSeoul', 'hanok'], particules: 'sucre', emojis: ['🥢', '🍌', '🌶️', '🍫', '🍜'], accent: '#ffd27a' },
+  japon:           { ciel: ['#2b1d4a', '#ffb7c5'], decor: ['fuji', 'cerisier', 'torii'], particules: 'petales', emojis: ['🍵', '🌸', '🍫', '🍣'], accent: '#ffd27a' },
+  chine:           { ciel: ['#140b2e', '#c0392b'], decor: ['lune', 'muraille', 'pagode'], particules: 'lanternes', emojis: ['🥮', '🏮', '🍵'], accent: '#ffb347' },
+  taiwan:          { ciel: ['#120d2a', '#6e5bd0'], decor: ['lune', 'montagnes', 'tour101'], particules: 'lanternes', emojis: ['🧋', '🍡', '🌙'], accent: '#7fe0c8' },
+  vietnam:         { ciel: ['#2a1640', '#f5a95a'], decor: ['karsts', 'eau', 'jonque', 'lotus'], particules: 'lanternes', emojis: ['🏮', '🌸', '🍬', '🍵'], eau: '#2f3f6e' },
+  thailande:       { ciel: ['#3a1236', '#ff9a3c'], decor: ['soleil', 'stupa', 'palmiers'], particules: 'braises', emojis: ['🌶️', '🦑', '🥭'], accent: '#ffd27a' },
+  france:          { ciel: ['#1e2a5a', '#9ec5ff'], decor: ['collines', 'eiffel'], particules: 'sucre', emojis: ['🥐', '🍪', '🥖'], accent: '#ffd27a' },
+  allemagne:       { ciel: ['#18243f', '#7aa2e3'], decor: ['montagnes', 'chateau', 'sapins'], particules: 'neige', emojis: ['🐻', '🍫', '🥨'], accent: '#ffd27a' },
+  'royaume-uni':   { ciel: ['#2a2f45', '#a6b4c8'], decor: ['collines', 'bigben'], particules: 'pluie', emojis: ['☕', '🫖', '🍪', '☂️'], accent: '#ffd27a' },
+  'pays-bas':      { ciel: ['#1f3a5f', '#ffd27a'], decor: ['eau', 'moulin', 'tulipes'], particules: 'petales', emojis: ['🌷', '🧀', '🥜'], eau: '#2a4a78', accent: '#F5C97A' },
+  italie:          { ciel: ['#2b1a3d', '#ffb366'], decor: ['soleil', 'collines', 'colisee', 'cypres'], particules: 'sucre', emojis: ['☕', '🥐', '🍋'], accent: '#ffcf8a' },
+  mexique:         { ciel: ['#2b0f3a', '#ff6b3d'], decor: ['soleil', 'pyramide', 'cactus'], particules: 'confettis', emojis: ['🌶️', '🌽', '🍋', '🌮'], accent: '#ffd27a' },
+  'afrique-ouest': { ciel: ['#3a1a10', '#ffb347'], decor: ['soleil', 'collines', 'baobab'], particules: 'braises', emojis: ['🥜', '🍌', '🥘'], accent: '#ffe08a' },
+  'afrique-du-sud':{ ciel: ['#2a1238', '#ff8c42'], decor: ['soleil', 'montagneTable', 'acacia'], particules: 'braises', emojis: ['🔥', '🌶️', '🦁'], accent: '#ffd27a' },
+  turquie:         { ciel: ['#1b1240', '#e88aa8'], decor: ['lune', 'mosquee'], particules: 'etoiles', emojis: ['🍬', '☕', '🌹'], accent: '#ffd27a' },
+  liban:           { ciel: ['#1a2440', '#f7c59f'], decor: ['collines', 'cedre'], particules: 'sucre', emojis: ['🌰', '🌸', '🍪'], accent: '#ffd27a' },
+  insolite:        { ciel: ['#0b0620', '#5b2a9a'], decor: ['planetes'], particules: 'etoiles', emojis: ['😱', '🤢', '😋', '🤯', '🍬'], accent: '#B57BFF' },
+};
+
+const GLOU = {
+  quebec: 'Ici, c’est chez nous ! Le sucre à la crème de ma grand-mère est imbattable… chut, ne le dis à personne.',
+  coree: 'Attention, les Buldak piquent ! Garde un lait à la banane à portée de main 🍌',
+  japon: 'Un KitKat avant un examen ? Kitto katsu… ça porte chance !',
+  chine: 'Des croustilles à la rose ? J’ai dit oui avant même de lire le sac.',
+  taiwan: 'Les mochis, c’est comme des nuages qu’on peut manger.',
+  vietnam: 'Lam Ha me l’a appris : au Têt, on goûte un bonbon pour une année douce 🏮',
+  thailande: 'Le calmar épicé, c’est le défi du jour. Tu oses ?',
+  france: 'Un Petit Écolier dans une main, une Barquette dans l’autre : la récré parfaite !',
+  allemagne: 'Les oursons dansent ? Moi aussi ! 🐻',
+  'royaume-uni': 'Trempe ton Hobnob… mais pas trop longtemps, sinon plouf !',
+  'pays-bas': 'Borrel veut dire apéro. C’est mon mot néerlandais préféré.',
+  italie: 'Un cornetto, un espresso… et on file !',
+  mexique: 'Takis Fuego : 3, 2, 1… qui crie en premier ?',
+  'afrique-ouest': 'Le chin chin croque comme de petits feux d’artifice.',
+  'afrique-du-sud': 'Autour du braai, il y a toujours une place pour un glouton.',
+  turquie: 'Je fais déjà mes valises pour Istanbul… les loukoums m’attendent !',
+  liban: 'Les maamouls arrivent bientôt. J’ai déjà réservé ma part.',
+  insolite: 'Bean Boozled : un bonbon sur deux goûte la chaussette. J’ai perdu trois fois.',
+};
+
+for (const e of [...ESCALES, ZONE_INSOLITE]) {
+  e.scene = SCENES[e.id];
+  e.glou = GLOU[e.id];
+}

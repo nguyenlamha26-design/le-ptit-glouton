@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Nunito:wght@400;600;700;800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="animations.css">
   <script type="importmap">
   {
     "imports": {
@@ -38,6 +39,10 @@
       </button>
       <p class="intro-note">Glissez pour tourner le globe · touchez une sucette pour écouter son histoire</p>
     </div>
+    <div class="intro-mascotte" aria-hidden="true">
+      <p class="intro-bulle">Salut ! Moi, c’est <strong>Glou</strong>, ton guide gourmand. On part ?</p>
+      <div class="intro-glou"></div>
+    </div>
   </section>
 
   <!-- Barre du haut -->
@@ -64,9 +69,11 @@
   <!-- Panneau d’histoire -->
   <article id="panneau" class="panneau" aria-live="polite" aria-hidden="true">
     <button class="fermer" data-fermer-panneau aria-label="Fermer l’histoire">×</button>
-    <div class="tampon" aria-hidden="true"><span>Escale<br>tamponnée</span></div>
     <div id="panneau-contenu"></div>
   </article>
+
+  <!-- Glou, la mascotte -->
+  <div id="glou" class="glou-zone" hidden></div>
 
   <!-- Barre du bas -->
   <div class="dock" hidden>

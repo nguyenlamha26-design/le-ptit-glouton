@@ -205,6 +205,7 @@ img { max-width: 100%; }
   .nav-btn[data-chapitre="trouver"] { display: none; }
 }
 
+/* Animations réduites : on coupe les grands mouvements (zoom, dérive), pas la vie des personnages. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .cp-scene .decor-svg, .film-scene .decor-svg, .decor-svg .d-derive { animation: none !important; }
 }

@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { feature, mesh } from 'topojson-client';
 import { geoEquirectangular, geoPath, geoGraticule10 } from 'd3-geo';
 import { SELECTIONS, ESCALES, ZONE_INSOLITE, PANIERS } from './data.js';
+import { Mascotte, svgGlou } from './mascotte.js';
+import { ouvrirFilm, monterScene } from './film.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 // « Animations réduites » : on garde la magie (apparitions, arcs) mais sans grands mouvements de caméra.
@@ -397,7 +399,7 @@ let reprise;
 /* ------------------------------------------------------------------ */
 /* Panneau d’histoire                                                   */
 /* ------------------------------------------------------------------ */
-const panneau = $('#panneau'), contenu = $('#panneau-contenu'), tamponEl = $('.tampon');
+const panneau = $('#panneau'), contenu = $('#panneau-contenu');
 let panneauOuvert = false;
 const echap = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -418,6 +420,11 @@ function ouvrirEscale(id, { voler = true } = {}) {
   active = id;
   panneau.style.setProperty('--c', sel.couleur);
   contenu.innerHTML = `
+    <div class="carte-postale">
+      <div class="cp-scene"></div>
+      <button class="cp-play" data-film><span class="cp-rond">▶</span><span>Regarder le film de l’escale</span></button>
+    </div>
+    <div class="tampon" aria-hidden="true"><span>Escale<br>tamponnée</span></div>
     <p class="eyebrow"><span class="point"></span>${echap(sel.nom)}</p>
     <h2><span aria-hidden="true">${e.drapeau}</span> ${echap(e.pays)}</h2>
     <p class="ville">${echap(e.ville)}</p>
@@ -432,6 +439,8 @@ function ouvrirEscale(id, { voler = true } = {}) {
       <button class="btn btn-choco" data-suivante>Escale suivante →</button>
     </div>`;
   contenu.scrollTop = 0; panneau.scrollTop = 0;
+  sceneCarte?.stop();
+  sceneCarte = monterScene(contenu.querySelector('.cp-scene'), e, { densite: .55 });
   panneau.classList.add('ouvert'); panneau.setAttribute('aria-hidden', 'false');
   panneauOuvert = true;
   document.body.classList.add('panneau-ouvert');
@@ -439,12 +448,14 @@ function ouvrirEscale(id, { voler = true } = {}) {
   controls.autoRotate = false;
 
   // tampon du passeport
-  tamponEl.classList.remove('frappe', 'deja');
+  const tamponEl = contenu.querySelector('.tampon');
+  let nouveau = false;
   if (!e.aVenir) {
-    const nouveau = tamponner(id);
+    nouveau = tamponner(id);
     void tamponEl.offsetWidth;
     tamponEl.classList.add(nouveau ? 'frappe' : 'deja');
   }
+  reagirGlou(e, nouveau);
 
   document.querySelectorAll('.escale-btn').forEach(b => b.classList.toggle('actif', b.dataset.id === id));
   history.replaceState(null, '', '#' + id);
@@ -471,8 +482,17 @@ function escaleSuivante() {
   const i = VISITABLES.findIndex(e => e.id === active);
   ouvrirEscale(VISITABLES[(i + 1) % VISITABLES.length].id);
 }
+let sceneCarte = null;
 panneau.addEventListener('click', ev => {
   if (ev.target.closest('[data-fermer-panneau]')) fermerPanneau();
+  if (ev.target.closest('[data-film]') && active) lancerFilm(active);
+  const visuel = ev.target.closest('.produit .visuel');
+  if (visuel) {
+    visuel.classList.remove('croque'); void visuel.offsetWidth; visuel.classList.add('croque');
+    glou.manger();
+    const nom = visuel.closest('.produit').querySelector('strong').textContent;
+    glou.dire(['Miam !', 'Crounch !', 'Encore !', 'Délicieux !'][Math.floor(Math.random() * 4)] + ` ${nom}, c’est un de mes préférés.`, { humeur: null });
+  }
   if (ev.target.closest('[data-suivante]')) { arreterGuide(); escaleSuivante(); }
 });
 addEventListener('keydown', ev => { if (ev.key === 'Escape' && panneauOuvert && !document.querySelector('dialog[open]')) fermerPanneau(); });
@@ -666,8 +686,10 @@ function boucle(now) {
   etoiles.rotation.y += dt * .004;
   poussiere.rotation.y -= dt * .02;
 
-  majEtiquettes(now);
-  renderer.render(scene, camera);
+  if (!filmOuvert) {
+    majEtiquettes(now);
+    renderer.render(scene, camera);
+  }
   requestAnimationFrame(boucle);
 }
 requestAnimationFrame(boucle);
@@ -676,6 +698,82 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
+
+/* ------------------------------------------------------------------ */
+/* Glou, la mascotte, et les films                                      */
+/* ------------------------------------------------------------------ */
+const glou = new Mascotte($('#glou'));
+let filmOuvert = false;
+
+function lancerFilm(id) {
+  const e = PAR_ID[id]; if (!e) return;
+  if (active !== id) ouvrirEscale(id);
+  arreterGuide();
+  filmOuvert = true;
+  glou.taire();
+  ouvrirFilm(e, {
+    couleur: SELECTIONS[e.selection].couleur,
+    onFin: () => { filmOuvert = false; },
+    onPanier: () => ouvrirChapitre('paniers'),
+    onSuivant: () => {
+      const i = VISITABLES.findIndex(x => x.id === id);
+      const suivant = VISITABLES[(i + 1) % VISITABLES.length].id;
+      ouvrirEscale(suivant);
+      setTimeout(() => lancerFilm(suivant), 500);
+    },
+  });
+}
+
+function pasEncoreVisitee() {
+  const reste = VISITABLES.filter(e => !visites.has(e.id));
+  const liste = reste.length ? reste : VISITABLES;
+  return liste[Math.floor(Math.random() * liste.length)];
+}
+
+function reagirGlou(e, nouveau) {
+  const n = VISITABLES.filter(x => visites.has(x.id)).length;
+  const film = { label: '🎬 Voir le film', fn: () => lancerFilm(e.id) };
+  if (nouveau && n === VISITABLES.length) {
+    glou.manger();
+    glou.dire('INCROYABLE ! Tu as fait le tour du monde ! Ton panier « Tour du monde » t’attend en boutique 🎉', { actions: [{ label: '🎁 Voir les paniers', fn: () => ouvrirChapitre('paniers') }], humeur: 'saute' });
+  } else if (nouveau && n === 5) {
+    glou.manger();
+    glou.dire('Cinq tampons déjà ! Avec tout ça, on peut composer un vrai panier voyage.', { actions: [film, { label: '🎁 Composer', fn: () => ouvrirChapitre('paniers') }], humeur: 'saute' });
+  } else if (nouveau && n === 1) {
+    glou.manger();
+    glou.dire('Premier tampon dans ton passeport ! ' + e.glou, { actions: [film] });
+  } else {
+    if (nouveau) glou.manger();
+    glou.dire(e.glou, { actions: [film], humeur: nouveau ? null : 'salue' });
+  }
+}
+
+function menuGlou() {
+  const astuces = TOUTES.filter(e => !e.aVenir);
+  glou.dire('On fait quoi maintenant ? Moi, j’ai faim de découvertes !', {
+    humeur: 'saute',
+    actions: [
+      { label: '🎲 Surprends-moi', fn: () => ouvrirEscale(pasEncoreVisitee().id) },
+      { label: '🎬 Un film', fn: () => lancerFilm(active || pasEncoreVisitee().id) },
+      { label: '💡 Une anecdote', fn: () => { const e = astuces[Math.floor(Math.random() * astuces.length)]; glou.dire(`${e.drapeau} ${e.saviezVous}`, { actions: [{ label: `Aller en ${e.pays}`, fn: () => ouvrirEscale(e.id) }], humeur: 'etonne' }); } },
+      { label: '🧳 Passeport', fn: () => ouvrirChapitre('passeport') },
+    ],
+  });
+}
+$('#glou .glou-corps').addEventListener('click', menuGlou);
+
+// Si le visiteur hésite, Glou propose une destination.
+let inactif;
+function relancerInactivite() {
+  clearTimeout(inactif);
+  inactif = setTimeout(() => {
+    if (!interfacePrete || filmOuvert || document.querySelector('dialog[open]')) return relancerInactivite();
+    const e = pasEncoreVisitee();
+    glou.dire(`Psst… et si on allait ${e.id === 'insolite' ? 'dans la Zone Insolite' : `en ${e.pays}`} ? ${e.drapeau}`, { actions: [{ label: 'Allons-y !', fn: () => ouvrirEscale(e.id) }, { label: '🎬 Le film', fn: () => lancerFilm(e.id) }], humeur: 'salue' });
+    relancerInactivite();
+  }, 35000);
+}
+['pointerdown', 'keydown', 'wheel'].forEach(t => addEventListener(t, relancerInactivite, { passive: true }));
 
 /* ------------------------------------------------------------------ */
 /* Chargement et introduction                                           */
@@ -707,13 +805,16 @@ async function chargerCarte() {
   btnPartir.querySelector('.btn-txt').textContent = '✨ Ouvrir la carte magique';
 }
 chargerCarte();
+$('.intro-glou').innerHTML = svgGlou();
 
 btnPartir.addEventListener('click', () => lancerIntro());
-$('#btn-passer').addEventListener('click', () => { introAnnulee = true; finirIntro(); });
+$('#btn-passer').addEventListener('click', () => { introAnnulee = true; caption.classList.remove('visible'); finirIntro(); });
 
 async function lancerIntro() {
   $('#intro').classList.add('parti');
   $('#btn-passer').hidden = false;
+  glou.montrer();
+  glou.dire('Accroche ta tuque, on décolle ! ✈️', { humeur: 'saute', duree: 3800 });
   const ordre = ESCALES.filter(e => e.id !== 'quebec')
     .sort((a, b) => ((a.lon - MAISON.lon + 360) % 360) - ((b.lon - MAISON.lon + 360) % 360));
 
@@ -760,12 +861,20 @@ function finirIntro() {
     controls.enabled = true;
     controls.autoRotate = !REDUIT;
     legende('Touchez une sucette pour écouter son histoire.', 3200);
+    setTimeout(() => glou.dire('Moi, c’est Glou ! Touche une sucette sur le globe : chaque pays cache une histoire… et des bonbons. Clique sur moi si tu veux un conseil !', {
+      actions: [
+        { label: '🎲 Surprends-moi', fn: () => ouvrirEscale(pasEncoreVisitee().id) },
+        { label: '🎬 Un film', fn: () => lancerFilm(pasEncoreVisitee().id) },
+      ],
+    }), 1200);
   }
+  relancerInactivite();
 }
 
 function demarrerInterface() {
   interfacePrete = true;
   $('.topbar').hidden = false;
+  glou.montrer();
   $('.dock').hidden = false;
   majListe(); majCompteur();
   if (large()) basculerEscales(true);
