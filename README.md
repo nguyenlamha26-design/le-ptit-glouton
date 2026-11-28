@@ -1,0 +1,47 @@
+# Le P’tit Glouton — site immersif 3D
+
+Un globe 3D « magique » : on part de Rimouski, des arcs dorés relient chaque pays qui s’illumine, et chaque sucette ouvre l’histoire du pays et de ses marques.
+
+## Lancer en local
+
+Le site est statique (HTML, CSS, JS) mais doit être servi par un serveur web (pas en double-cliquant sur le fichier) :
+
+```
+npx serve le-ptit-glouton
+```
+
+Ou, dans l’app Claude, la configuration `le-ptit-glouton` de `.claude/launch.json` (port 8768).
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Structure de la page, introduction, chapitres (Notre histoire, Paniers, Nous trouver, Passeport) |
+| `styles.css` | Identité visuelle (couleurs du document PFE : ocre doré, orange brûlé, brun chocolat, crème) |
+| `app.js` | Globe 3D (Three.js), sucettes, arcs, comète de la Zone Insolite, panneau d’histoire, passeport |
+| `data.js` | **Tout le contenu modifiable** : pays, histoires, produits, saveurs, paniers |
+| `images/` | Logo et photos de produits tirés du document PFE |
+
+## Modifier le contenu
+
+Tout se fait dans `data.js` :
+- **Ajouter un pays** : copier un bloc de `ESCALES`, changer `id`, `lat`/`lon` (ville), `iso` (code pays numérique ISO 3166, ex. `'840'` pour les États-Unis) et le texte.
+- **Annoncer un pays à venir** : ajouter `aVenir: true` (sucette translucide, « bientôt »).
+- **Ajouter un produit** : ajouter une ligne dans `produits`, avec la photo dans `images/produits/`.
+
+## Fonctionnalités
+
+- Introduction animée « Du coin de la rue à l’autre bout du monde »
+- 15 escales + 2 « prochaines escales » (Turquie, Liban) + la Zone Insolite en comète
+- Passeport gourmand : chaque pays visité est tamponné (mémorisé dans le navigateur)
+- Le passeport devient une idée de panier cadeau (Découverte, Classique, Premium)
+- Voyage guidé automatique, liens directs vers un pays (ex. `…/#coree`)
+- Mobile : panneau en bas de l’écran
+- Animations réduites respectées ; ajouter `?animations=1` à l’adresse pour forcer l’expérience complète
+
+## À valider par l’équipe
+
+- Les histoires sont des textes de marque rédigés à partir du document PFE : relire les anecdotes historiques avant la mise en ligne.
+- Le catalogue du PFE a encore des fiches vides (produits 32 à 40 du Voyage Américain, KitKat japonais, Coin Québécois) : elles sont à compléter dans `data.js`.
+- L’adresse affichée (80A, rue Saint-Germain Est) est celle du local repéré dans le PFE.
+- Le site charge Three.js, la carte du monde et les polices depuis Internet (jsDelivr, Google Fonts) : il faut une connexion.

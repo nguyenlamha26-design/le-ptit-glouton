@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le P’tit Glouton — Du coin de la rue à l’autre bout du monde</title>
+  <meta name="description" content="Boutique de collations, bonbons et gourmandises du Québec et du monde entier, à La Grande Place de Rimouski. Faites le tour du monde, une bouchée à la fois.">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Nunito:wght@400;600;700;800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "topojson-client": "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/+esm",
+      "d3-geo": "https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="scene" aria-hidden="true"></div>
+  <div id="labels" aria-hidden="true"></div>
+
+  <!-- Introduction -->
+  <section id="intro" aria-labelledby="intro-titre">
+    <div class="intro-glow"></div>
+    <div class="intro-carte">
+      <div class="medaillon"><img src="images/logo.png" alt="Logo du P’tit Glouton"></div>
+      <h1 id="intro-titre">Le P’tit Glouton</h1>
+      <p class="slogan">Du coin de la rue à l’autre bout du monde</p>
+      <p class="intro-texte">Chaque collation raconte une histoire : celle d’un pays, d’une fête, d’un savoir-faire. Montez à bord : on part de Rimouski et on fait le tour du monde, une bouchée à la fois.</p>
+      <button id="btn-partir" class="btn btn-or" disabled>
+        <span class="btn-txt">La carte se prépare…</span>
+      </button>
+      <p class="intro-note">Glissez pour tourner le globe · touchez une sucette pour écouter son histoire</p>
+    </div>
+  </section>
+
+  <!-- Barre du haut -->
+  <header class="topbar" hidden>
+    <a class="marque" href="#" data-home>
+      <span class="medaillon petit"><img src="images/logo.png" alt=""></span>
+      <span class="marque-nom">Le P’tit Glouton</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <button class="nav-btn" data-toggle-escales aria-expanded="false" aria-controls="escales">🗺️ Escales</button>
+      <button class="nav-btn" data-chapitre="histoire">Notre histoire</button>
+      <button class="nav-btn" data-chapitre="paniers">Paniers cadeaux</button>
+      <button class="nav-btn" data-chapitre="trouver">Nous trouver</button>
+    </nav>
+  </header>
+
+  <!-- Liste des escales -->
+  <aside id="escales" class="escales" aria-label="Liste des escales" hidden></aside>
+
+  <!-- Légende narrative -->
+  <p id="caption" aria-live="polite"></p>
+  <button id="btn-passer" class="btn btn-fantome" hidden>Passer l’introduction ›</button>
+
+  <!-- Panneau d’histoire -->
+  <article id="panneau" class="panneau" aria-live="polite" aria-hidden="true">
+    <button class="fermer" data-fermer-panneau aria-label="Fermer l’histoire">×</button>
+    <div class="tampon" aria-hidden="true"><span>Escale<br>tamponnée</span></div>
+    <div id="panneau-contenu"></div>
+  </article>
+
+  <!-- Barre du bas -->
+  <div class="dock" hidden>
+    <button id="btn-passeport" class="dock-btn">🧳 Mon passeport <span class="compteur">0/0</span></button>
+    <button id="btn-guide" class="dock-btn">▶ Voyage guidé</button>
+  </div>
+
+  <!-- Chapitres -->
+  <dialog id="chapitre-histoire" class="chapitre">
+    <button class="fermer" data-fermer-dialog aria-label="Fermer">×</button>
+    <p class="eyebrow">Notre histoire</p>
+    <h2>Manger, c’est une aventure.</h2>
+    <div class="deux-col">
+      <div>
+        <p class="lead">Le P’tit Glouton est né d’une conviction : manger est bien plus qu’un besoin. C’est une aventure, un partage, une découverte.</p>
+        <p>Notre mission est de rendre accessible la diversité des saveurs du monde entier, tout en valorisant les produits québécois. Chaque collation raconte une histoire — celle d’une culture, d’un pays, d’un savoir-faire. Notre rôle : vous faire voyager à travers vos papilles, une bouchée à la fois.</p>
+        <p>Dans la boutique, chaque produit porte une petite étiquette avec son pays d’origine et une anecdote. Parce qu’un bonbon qu’on comprend se savoure deux fois.</p>
+      </div>
+      <img class="etiquette" src="images/etiquette.png" alt="Étiquette ronde du P’tit Glouton : « Le snack d’ici et d’ailleurs », avec une pile de croustilles, biscuits, chocolats et une sucette">
+    </div>
+    <h3>Ce qui nous guide</h3>
+    <ul class="valeurs">
+      <li><strong>Découverte</strong><span>Chaque article est une invitation à explorer une nouvelle culture.</span></li>
+      <li><strong>Authenticité</strong><span>Des produits choisis avec soin, d’ici comme d’ailleurs.</span></li>
+      <li><strong>Convivialité</strong><span>Un lieu de plaisir partagé, où l’on met du cœur dans chaque échange.</span></li>
+      <li><strong>Créativité</strong><span>Des paniers et bouquets de bonbons qui ne ressemblent à aucun autre.</span></li>
+    </ul>
+    <h3>Les trois gloutons</h3>
+    <ul class="equipe">
+      <li><span class="avatar">🎨</span><strong>Mickael Jean</strong><em>Concepteur visuel et développement de produits</em><span>Il déniche les nouveautés aux quatre coins du monde et imagine l’univers de la boutique.</span></li>
+      <li><span class="avatar">🧭</span><strong>Lam Ha Nguyen</strong><em>Cheffe de projets et relations externes</em><span>Elle orchestre la boutique, les événements et apporte sa connaissance des saveurs d’Asie, notamment du Vietnam.</span></li>
+      <li><span class="avatar">📒</span><strong>Anthony Voyer</strong><em>Chef financier et affaires administratives</em><span>Il veille sur les finances et bâtit les partenariats avec les entreprises d’ici.</span></li>
+    </ul>
+  </dialog>
+
+  <dialog id="chapitre-paniers" class="chapitre">
+    <button class="fermer" data-fermer-dialog aria-label="Fermer">×</button>
+    <p class="eyebrow">Paniers cadeaux et traiteur</p>
+    <h2>Offrez un voyage.</h2>
+    <p class="lead">Composés à la main, nos paniers sont regroupés par pays, par occasion ou par saison, avec une carte qui raconte l’histoire de chaque destination.</p>
+    <div id="liste-paniers" class="paniers"></div>
+    <section class="itineraire">
+      <h3>Votre panier sur mesure</h3>
+      <div id="itineraire-contenu"></div>
+    </section>
+    <h3>Pour vos événements</h3>
+    <ul class="traiteur">
+      <li>💐 <strong>Bouquets de bonbons</strong> pour les anniversaires et les fêtes</li>
+      <li>🍬 <strong>Plateaux de dégustation</strong> pour les réunions et les 5 à 7</li>
+      <li>🎉 <strong>Tables de collations</strong> et installations festives personnalisées</li>
+      <li>🏢 <strong>Cadeaux d’entreprise</strong> en volume, aux couleurs de votre organisation</li>
+    </ul>
+  </dialog>
+
+  <dialog id="chapitre-trouver" class="chapitre">
+    <button class="fermer" data-fermer-dialog aria-label="Fermer">×</button>
+    <p class="eyebrow">Nous trouver</p>
+    <h2>Du coin de la rue…</h2>
+    <p class="lead">Le tour du monde commence à La Grande Place, au cœur de Rimouski.</p>
+    <div class="adresse">
+      <p><strong>Le P’tit Glouton</strong><br>La Grande Place<br>80A, rue Saint-Germain Est<br>Rimouski (Québec)</p>
+      <p class="ouverture">Grande ouverture<br><strong>25 mai 2027</strong></p>
+    </div>
+    <p>À deux pas du transport en commun et du centre-ville. Venez sentir, goûter, choisir — et repartir avec une histoire.</p>
+  </dialog>
+
+  <dialog id="passeport" class="chapitre">
+    <button class="fermer" data-fermer-dialog aria-label="Fermer">×</button>
+    <p class="eyebrow">Mon passeport gourmand</p>
+    <h2 id="passeport-titre">Vos escales</h2>
+    <div id="passeport-contenu"></div>
+  </dialog>
+
+  <div id="secours" hidden>
+    <p>Votre navigateur ne peut pas afficher la carte en 3D. Les histoires restent accessibles dans la liste des escales.</p>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

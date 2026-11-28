@@ -1,0 +1,272 @@
+// Contenu du site Le P’tit Glouton : sélections, escales (pays), produits et paniers.
+// Les produits, marques et saveurs viennent du catalogue du document PFE.
+// Les histoires sont des textes de marque à relire et valider par l’équipe.
+
+const IMG = 'images/produits/';
+
+export const SELECTIONS = {
+  quebec:    { nom: 'Le Coin Québécois',                         devise: 'Du terroir d’ici, avec fierté',                  couleur: '#F5C97A' },
+  asie:      { nom: 'L’Escale Asiatique',                         devise: 'Corée, Japon, Chine, Taïwan, Vietnam, Thaïlande', couleur: '#F0607E' },
+  europe:    { nom: 'L’Aventure Européenne',                      devise: 'Allemagne, France, Italie, Pays-Bas, Royaume-Uni', couleur: '#6E9BE8' },
+  ameriques: { nom: 'Le Voyage Américain',                        devise: 'Saveurs cultes et explosives',                    couleur: '#E8843A' },
+  afrique:   { nom: 'Les Trésors du Moyen-Orient et d’Afrique',   devise: 'Saveurs florales, épicées et sucrées',            couleur: '#3FB58E' },
+  insolite:  { nom: 'La Zone Insolite',                           devise: 'Produits rares, viraux et défis de dégustation',  couleur: '#B57BFF' },
+};
+
+export const ESCALES = [
+  {
+    id: 'quebec', pays: 'Québec', drapeau: '⚜️', ville: 'Rimouski — notre port d’attache',
+    lat: 48.45, lon: -68.52, iso: ['124'], selection: 'quebec',
+    titre: 'Le point de départ',
+    histoire: [
+      'Tout commence à Rimouski, là où le fleuve devient presque la mer. C’est ici, à La Grande Place, que Lam Ha, Mickael et Anthony ont décidé d’ouvrir une porte sur le monde : une boutique où chaque collation est un billet d’avion.',
+      'Mais avant de partir loin, on goûte ce qui pousse chez nous. Au printemps, les cabanes à sucre fument dans les érablières : l’eau d’érable devient sirop, puis tire sur la neige, puis sucre à la crème — la recette que chaque grand-mère jure être la meilleure.',
+    ],
+    saviezVous: 'Le Québec produit à lui seul environ les trois quarts du sirop d’érable de la planète.',
+    produits: [
+      { nom: 'Douceurs de l’érable', marque: 'Artisans québécois', emoji: '🍁', saveurs: ['Tire d’érable', 'Sucre à la crème', 'Bonbons à l’érable'] },
+      { nom: 'Trouvailles d’ici', marque: 'Producteurs du Québec', emoji: '🍫', saveurs: ['Chocolats', 'Croustilles', 'Sélection en cours'] },
+    ],
+  },
+  {
+    id: 'coree', pays: 'Corée du Sud', drapeau: '🇰🇷', ville: 'Séoul',
+    lat: 37.57, lon: 126.98, iso: ['410'], selection: 'asie',
+    titre: 'Le pays où l’on s’offre des bâtonnets',
+    histoire: [
+      'Chaque 11 novembre, la Corée du Sud se couvre de petits bâtonnets enrobés de chocolat. La date — 11/11 — ressemble à quatre Pepero bien alignés : alors on en offre à ses amis, à ses collègues, à son amoureux. Un biscuit devenu une fête.',
+      'Mais la Corée, c’est aussi le feu. Les nouilles Buldak — « poulet de feu » — ont lancé des millions de défis en ligne : qui osera finir le bol ? Heureusement, le lait à la banane de Binggrae, dans sa petite bouteille ventrue, attend sur le comptoir pour éteindre l’incendie.',
+    ],
+    saviezVous: 'La bouteille ronde du lait à la banane Binggrae s’inspire des jarres traditionnelles coréennes en terre cuite.',
+    produits: [
+      { nom: 'Pepero', marque: 'Lotte', img: IMG + 'pepero.png', format: '32 à 50 g', desc: 'Biscuits enrobés de chocolat ou de crème.', saveurs: ['Amande', 'Original', 'Sésame blanc', 'Nude', 'Choco Cookie', 'White Cookie', 'Fraise', 'Snowy Almond', 'Crunchy'] },
+      { nom: 'Buldak, nouilles piquantes au poulet', marque: 'Samyang', img: IMG + 'buldak.jpeg', format: '130 g', saveurs: ['3x spicy', '2x spicy', 'Habanero lime', 'Carbonara', 'Taco', 'Fromage', 'Yakisoba', 'Rosé', 'Carbonara crémeux', 'Sweet & spicy', '2x fromage'] },
+      { nom: 'Choco Pie', marque: 'Lotte', img: IMG + 'choco-pie.png', format: '336 g', desc: 'En Corée, on l’offre comme un petit geste d’affection.', saveurs: ['Banane', 'Thé au lait sucre brun', 'Cacao', 'Matcha', 'Original'] },
+      { nom: 'Lait aromatisé', marque: 'Binggrae', img: IMG + 'binggrae.png', format: '6 × 200 ml', saveurs: ['Banane', 'Melon', 'Fraise', 'Vanille', 'Café', 'Taro'] },
+      { nom: 'Marine Boy', marque: 'Orion', img: IMG + 'marine-boy.jpeg', format: '35 g', saveurs: ['Poulet BBQ', 'Crevettes grillées', 'Tomate', 'Algues', 'Original', 'Chocolat', 'Poulet ail-beurre', 'Pizza'] },
+    ],
+  },
+  {
+    id: 'japon', pays: 'Japon', drapeau: '🇯🇵', ville: 'Tokyo',
+    lat: 35.68, lon: 139.69, iso: ['392'], selection: 'asie',
+    titre: 'Le chocolat porte-bonheur',
+    histoire: [
+      'Au Japon, « KitKat » se prononce « kitto katto », qui sonne comme « kitto katsu » : « tu vas sûrement réussir ». Avant les examens, les parents en glissent dans le sac des élèves, comme un petit talisman sucré.',
+      'Le pays en a fait un terrain de jeu : thé matcha, fleur de cerisier et des centaines d’autres saveurs, parfois vendues dans une seule région. Et pour les apprentis chefs, Popin’ Cookin transforme une poudre et quelques gouttes d’eau en minuscules sushis, burgers ou gâteaux… qui se mangent !',
+    ],
+    saviezVous: 'Le Japon a connu plus de 300 saveurs différentes de KitKat au fil des années.',
+    produits: [
+      { nom: 'KitKat japonais', marque: 'KitKat', emoji: '🍵', saveurs: ['Matcha', 'Fleur de cerisier', 'Selon arrivage'] },
+      { nom: 'Kits à cuisiner', marque: 'Popin’ Cookin', img: IMG + 'popin-cookin.png', desc: 'Des bonbons à assembler soi-même, comme une mini-cuisine.', saveurs: ['Sushis', 'Burgers', 'Gâteaux'] },
+    ],
+  },
+  {
+    id: 'chine', pays: 'Chine', drapeau: '🇨🇳', ville: 'Pékin',
+    lat: 39.9, lon: 116.4, iso: ['156'], selection: 'asie',
+    titre: 'Mille saveurs dans un sac de croustilles',
+    histoire: [
+      'En Chine, une croustille peut goûter la rose, le concombre, le crabe épicé ou le mapo tofu. Les saveurs suivent la cuisine des provinces : chaque sac devient une petite carte du pays, de la mer jusqu’aux montagnes du Sichuan.',
+      'À l’heure du thé, on partage les pâtisseries : feuilletés au jaune d’œuf salé, gâteaux au taro, à la châtaigne, au fromage. Des bouchées qu’on offre en famille, surtout à la fête de la mi-automne, quand la lune est pleine.',
+    ],
+    saviezVous: 'Le jaune d’œuf salé caché au cœur des gâteaux de lune représente la pleine lune.',
+    produits: [
+      { nom: 'Lay’s, saveurs exclusives de Chine', marque: 'Lay’s', img: IMG + 'lays-chine.png', format: '90 g', saveurs: ['Rose', 'Algues grillées', 'Crevettes épicées', 'Avocat', 'Taro', 'Bacon', 'Truffe', 'Lime', 'Concombre', 'Mapo tofu', 'Steak ananas', 'Crêpe aux oignons', 'Crabe épicé', 'Tomate', 'Prunes séchées'] },
+      { nom: 'Pâtisseries et snacks chinois', marque: 'Divers', img: IMG + 'patisseries-chinoises.jpeg', saveurs: ['Gâteau fourré au yaourt', 'Feuilleté au jaune d’œuf salé', 'Gâteau à la viande effilochée', 'Gâteau au fromage', 'Gâteau roulé à la crème', 'Gâteau à la châtaigne', 'Gâteau au taro', 'Gâteau de riz'] },
+    ],
+  },
+  {
+    id: 'taiwan', pays: 'Taïwan', drapeau: '🇹🇼', ville: 'Taipei',
+    lat: 25.03, lon: 121.56, iso: ['158'], selection: 'asie',
+    titre: 'La douceur des marchés de nuit',
+    histoire: [
+      'À Taïwan, la vie gourmande commence quand le soleil se couche. Dans les marchés de nuit, on flâne entre les étals de mochis tendres, de gâteaux fourrés et de thé aux perles — né sur l’île, d’ailleurs.',
+      'Les mochis Seiki gardent ce moelleux de pâte de riz gluant, parfumé à la pêche blanche, au matcha, au sakura ou à la mangue. Les petits choux à la crème d’I-Mei, eux, glissent un nuage de crème dans les boîtes à lunch.',
+    ],
+    saviezVous: 'Le thé aux perles (bubble tea) a été inventé à Taïwan dans les années 1980.',
+    produits: [
+      { nom: 'Mochis', marque: 'Seiki', img: IMG + 'seiki-mochi.png', format: '130 g', saveurs: ['Pêche blanche', 'Fraise', 'Matcha', 'Sakura', 'Melon', 'Orange', 'Gelée d’amande', 'Mangue', 'Lime', 'Raisin', 'Kibi dango', 'Kaki séché'] },
+      { nom: 'Choux à la crème', marque: 'I-Mei', img: IMG + 'imei-choux.jpeg', format: '57 g', saveurs: ['Chocolat', 'Fraise', 'Lait', 'Lime', 'Bleuet', 'Café'] },
+    ],
+  },
+  {
+    id: 'vietnam', pays: 'Vietnam', drapeau: '🇻🇳', ville: 'Hanoï',
+    lat: 21.03, lon: 105.85, iso: ['704'], selection: 'asie',
+    titre: 'Le plateau du Nouvel An',
+    histoire: [
+      'Au Vietnam, le Têt — le Nouvel An lunaire — ne se fête pas sans le plateau de douceurs posé au salon. On y pioche un bonbon en accueillant les visiteurs, on échange les vœux de l’année. Offrir une sucrerie, c’est souhaiter une année douce.',
+      'Cette tradition, Lam Ha la connaît bien : c’est elle qui a voulu faire voyager jusqu’à Rimouski ces saveurs étonnantes — thé de lotus, longane salé au piment, café au lait. Des bonbons qui surprennent d’abord… puis qu’on n’oublie plus.',
+    ],
+    saviezVous: 'Le lotus est la fleur emblème du Vietnam : on en parfume le thé, les desserts et même les bonbons.',
+    produits: [
+      { nom: 'Bonbons Alpenliebe', marque: 'Alpenliebe', img: IMG + 'alpenliebe.jpeg', format: '232 g', saveurs: ['Thé de lotus', 'Longane salé et piment', 'Café au lait', 'Thé au lait', 'Pastèque', 'Matcha', 'Fraise et crème', 'Chocolat', 'Menthe', 'Pêche et pastèque'] },
+      { nom: 'Bonbons durs', marque: 'Oishi', img: IMG + 'oishi.jpeg', format: '85 g', desc: 'Très populaires dans toute l’Asie du Sud-Est.', saveurs: ['Goyave', 'Soda glacé au citron', 'Litchi', 'Tamarin', 'Menthe', 'Citron salé', 'Kumquat', 'Yaourt'] },
+    ],
+  },
+  {
+    id: 'thailande', pays: 'Thaïlande', drapeau: '🇹🇭', ville: 'Bangkok',
+    lat: 13.75, lon: 100.5, iso: ['764'], selection: 'asie',
+    titre: 'La collation de la rue',
+    histoire: [
+      'À Bangkok, la cuisine de rue ne dort jamais. Entre deux tuk-tuks, on grignote des fruits au piment, des brochettes, et ce snack qui fait sursauter les visiteurs : le calmar séché épicé.',
+      'Salé, sucré, pimenté et légèrement fumé, il résume l’équilibre thaï, où chaque bouchée cherche toutes les saveurs à la fois. Un défi pour les curieux, un réconfort pour les initiés.',
+    ],
+    saviezVous: 'La cuisine thaïe cherche l’équilibre entre le sucré, le salé, l’acide et le piquant — souvent dans un même plat.',
+    produits: [
+      { nom: 'Calmar épicé', marque: 'Bento', img: IMG + 'calmar-bento.jpeg', format: '20 g', saveurs: ['Épicé'] },
+    ],
+  },
+  {
+    id: 'france', pays: 'France', drapeau: '🇫🇷', ville: 'Nantes',
+    lat: 47.22, lon: -1.55, iso: ['250'], selection: 'europe',
+    titre: 'Les biscuits d’une histoire d’amour',
+    histoire: [
+      'En 1846, à Nantes, Jean-Romain Lefèvre et Pauline-Isabelle Utile se marient… et ouvrent une biscuiterie. Leurs initiales donnent un nom qui traversera les siècles : LU.',
+      'Depuis, le Petit Écolier croque son chocolat, les Barquettes bercent la confiture comme de petits bateaux et les Pim’s cachent leur cœur fruité sous le chocolat. Des biscuits qui sentent la récré, de Nantes jusqu’à Rimouski.',
+    ],
+    saviezVous: 'On raconte que le Petit Beurre LU a 52 dents, comme les 52 semaines de l’année.',
+    produits: [
+      { nom: 'Biscuits LU', marque: 'LU (Lefèvre-Utile)', img: IMG + 'lu.jpeg', format: '120 g', saveurs: ['Barquette framboise', 'Barquette abricot', 'Barquette chocolat', 'Barquette fraise', 'Napolitain', 'Pim’s framboise', 'Pim’s fraise', 'Petit Écolier'] },
+    ],
+  },
+  {
+    id: 'allemagne', pays: 'Allemagne', drapeau: '🇩🇪', ville: 'Bonn',
+    lat: 50.73, lon: 7.1, iso: ['276'], selection: 'europe',
+    titre: 'Des oursons qui dansent',
+    histoire: [
+      'En 1920, à Bonn, Hans Riegel se lance avec un sac de sucre, une marmite et un rouleau à pâtisserie. Il assemble son nom et sa ville : HAns RIegel BOnn — HARIBO. Deux ans plus tard naissent des oursons dansants en gomme, ancêtres des célèbres Goldbären.',
+      'Plus au sud, en 1932, Clara Ritter a une idée de génie : une tablette carrée qui tient dans la poche d’un veston sport sans se briser. Ritter Sport était né : carré, pratique, bon.',
+    ],
+    saviezVous: 'Le nom HARIBO est un acronyme : HAns RIegel, BOnn.',
+    produits: [
+      { nom: 'Bonbons gélifiés', marque: 'Haribo', img: IMG + 'haribo.jpeg', format: '142 g', saveurs: ['Goldbären', 'Happy Life', 'Tropifrutti', 'Phantasia', 'Matador Mix', 'Twin Snakes', 'Unicornilicious', 'Chamallows', 'Sour Spaghetti', 'Milkshake', 'Mario Kart', 'Harry Potter', 'Planeten', 'Piratos'] },
+      { nom: 'Tablettes de chocolat', marque: 'Ritter Sport', img: IMG + 'ritter-sport.jpeg', format: '100 g', saveurs: ['Lait des Alpes', 'Noisettes entières', 'Amandes entières', 'Double caramel', 'Noix de coco', 'Fraise-yaourt', 'Nougat', 'Miel et sel', 'Menthe', 'Espresso', 'Brownie', 'Caramel salé'] },
+    ],
+  },
+  {
+    id: 'royaume-uni', pays: 'Royaume-Uni', drapeau: '🇬🇧', ville: 'Édimbourg',
+    lat: 55.95, lon: -3.19, iso: ['826'], selection: 'europe',
+    titre: 'L’art de tremper son biscuit',
+    histoire: [
+      'Au Royaume-Uni, l’heure du thé est presque sacrée, et la grande question est de savoir quel biscuit y tremper. McVitie’s, née à Édimbourg au 19e siècle, y répond depuis des générations.',
+      'Le Hobnob, croquant à l’avoine, est arrivé en 1985. Son nom vient d’une vieille expression anglaise, « to hobnob », qui veut dire passer du bon temps entre amis. Le biscuit parfait pour une jasette autour d’une tasse.',
+    ],
+    saviezVous: 'Les Britanniques boivent environ 100 millions de tasses de thé par jour.',
+    produits: [
+      { nom: 'Hobnobs', marque: 'McVitie’s', img: IMG + 'hobnobs.jpeg', format: '255 g', saveurs: ['Avoine croquante'] },
+    ],
+  },
+  {
+    id: 'pays-bas', pays: 'Pays-Bas', drapeau: '🇳🇱', ville: 'Amsterdam',
+    lat: 52.37, lon: 4.9, iso: ['528'], selection: 'europe',
+    titre: 'L’heure du borrel',
+    histoire: [
+      'Aux Pays-Bas, la fin de journée a un nom : le borrel. On se retrouve entre amis avec des bols de borrelnootjes — des arachides enrobées d’une pâte croquante et épicée — et de tijgernootjes, tigrées comme leur nom.',
+      'Juste à côté, les biscuits salés Buiteman font honneur au pays du fromage : cheddar, parmesan, gruyère et, bien sûr, gouda. Petit pays, grandes traditions d’apéro.',
+    ],
+    saviezVous: 'Le gouda tient son nom de la ville de Gouda, où on le négocie depuis le Moyen Âge.',
+    produits: [
+      { nom: 'Tijgernootjes et Borrelnootjes', marque: 'Duyvis', img: IMG + 'duyvis.png', format: '275 g', saveurs: ['Bacon et fromage', 'BBQ et paprika', 'Cocktail', 'Provençale', 'Orientale', 'Pesto', 'Paprika épicé'] },
+      { nom: 'Biscuits au fromage', marque: 'Buiteman', img: IMG + 'buiteman.png', format: '75 g', saveurs: ['Cheddar', 'Parmigiano Reggiano', 'Gruyère', 'Gouda', 'Gouda et ciboulette'] },
+    ],
+  },
+  {
+    id: 'italie', pays: 'Italie', drapeau: '🇮🇹', ville: 'Rome',
+    lat: 41.9, lon: 12.5, iso: ['380'], selection: 'europe',
+    titre: 'La colazione en douceur',
+    histoire: [
+      'En Italie, le déjeuner du matin — la colazione — est sucré et rapide : un espresso, un cornetto, et on file. Misura en a imaginé des versions plus légères : sans lactose, au chocolat noir, aux fibres… et même au sirop d’érable.',
+      'Une Italie qui prend soin d’elle sans renoncer au plaisir. Et un joli clin d’œil : les saveurs voyagent dans les deux sens, l’érable de chez nous s’invite aussi là-bas.',
+    ],
+    saviezVous: '« Misura » veut dire « mesure » en italien : le plaisir, avec équilibre.',
+    produits: [
+      { nom: 'Croissants et biscuits', marque: 'Misura', img: IMG + 'misura.jpeg', format: '246 g', saveurs: ['Chocolat sans lait', 'Érable et céréales', 'Fibrextra chocolat noir', 'Privolat abricot', 'Sans lactose', 'Baies et raisins', 'Citrouille, carotte, orange', 'Fibrextra miel'] },
+    ],
+  },
+  {
+    id: 'mexique', pays: 'Mexique', drapeau: '🇲🇽', ville: 'Mexico',
+    lat: 19.43, lon: -99.13, iso: ['484'], selection: 'ameriques',
+    titre: 'Le piquant qui roule',
+    histoire: [
+      'Au Mexique, on met du chili et de la lime sur presque tout : la mangue, le maïs, le melon d’eau. C’est dans cet esprit que naissent, en 1999, les Takis : des tortillas de maïs roulées serré et couvertes d’épices.',
+      'Leur rouge vif et leur feu ont conquis les cours d’école du monde entier. Fuego, Blue Heat, Nacho intense : chaque sac est un défi qu’on se lance entre amis.',
+    ],
+    saviezVous: 'Le maïs est cultivé au Mexique depuis près de 9 000 ans.',
+    produits: [
+      { nom: 'Croustilles roulées', marque: 'Takis', img: IMG + 'takis.jpeg', format: '80 g', saveurs: ['Fuego', 'Blue Heat', 'Nacho intense', 'Xtrem lime', 'Chile limón', 'BBQ', 'Jalapeño'] },
+    ],
+  },
+  {
+    id: 'afrique-ouest', pays: 'Nigeria et Afrique de l’Ouest', drapeau: '🇳🇬', ville: 'Lagos',
+    lat: 6.52, lon: 3.38, iso: ['566', '288'], selection: 'afrique',
+    titre: 'Le croquant des jours de fête',
+    histoire: [
+      'Au Nigeria, quand approchent Noël ou un grand mariage, les cuisines s’animent : on pétrit, on découpe de petits carrés de pâte, on les fait frire jusqu’à ce qu’ils soient dorés. Ce sont les chin chin, croquants, légèrement sucrés, parfumés à la muscade ou à la vanille.',
+      'Toute l’Afrique de l’Ouest partage cette générosité : le plantain grillé ou en croustilles, le riz jollof, les ragoûts d’arachide. Une cuisine pensée pour une grande tablée.',
+    ],
+    saviezVous: 'Le riz jollof fait l’objet d’une célèbre rivalité amicale entre le Nigeria et le Ghana : chacun jure avoir la meilleure recette.',
+    produits: [
+      { nom: 'Chin Chin', marque: 'Omotayo', img: IMG + 'chin-chin.jpeg', format: '70 g', saveurs: ['Original', 'Vanille', 'Muscade', 'Citron', 'Cayenne'] },
+      { nom: 'Croustilles de plantain', marque: 'Soldanza', img: IMG + 'plantain.jpeg', format: '42 g', saveurs: ['Légèrement salé', 'Mûr naturellement sucré', 'Lime', 'Poivron doux', 'Doux-épicé'] },
+      { nom: 'Plats ouest-africains', marque: 'AYO Foods', img: IMG + 'ayo.png', format: '283 g', saveurs: ['Riz jollof', 'Waakye', 'Poulet yassa', 'Ragoût de feuilles de manioc', 'Soupe egusi', 'Ragoût d’arachide', 'Aboboi'] },
+    ],
+  },
+  {
+    id: 'afrique-du-sud', pays: 'Afrique du Sud', drapeau: '🇿🇦', ville: 'Johannesburg',
+    lat: -26.2, lon: 28.05, iso: ['710'], selection: 'afrique',
+    titre: 'Autour du feu du braai',
+    histoire: [
+      'En Afrique du Sud, le braai — le barbecue — est presque une institution nationale. Et autour du feu, il y a souvent un sac de croustilles Simba, la marque au lion fondée en 1956.',
+      'Parmi ses saveurs, une raconte tout un pays : le chakalaka, une relish de légumes épicée née dans les townships de Johannesburg. Chutney, steak grillé, piment… autant de goûts de là-bas, qu’on découvre ici.',
+    ],
+    saviezVous: 'Le 24 septembre, jour du Patrimoine, beaucoup de Sud-Africains le surnomment « National Braai Day ».',
+    produits: [
+      { nom: 'Croustilles', marque: 'Simba', img: IMG + 'simba.png', format: '120 g', saveurs: ['Chakalaka', 'Chutney', 'Sel et poivre', 'Bœuf grillé', 'Steak', 'Piment mexicain'] },
+    ],
+  },
+  {
+    id: 'turquie', pays: 'Turquie', drapeau: '🇹🇷', ville: 'Istanbul',
+    lat: 41.0, lon: 28.98, iso: ['792'], selection: 'afrique', aVenir: true,
+    titre: 'Prochaine escale : les délices d’Istanbul',
+    histoire: [
+      'On raconte qu’à Istanbul, à la fin du 18e siècle, le confiseur Hacı Bekir perfectionna le lokum : un cube moelleux à l’eau de rose, roulé dans le sucre glace, que l’Europe appellera « loukoum ».',
+      'Cette escale est en préparation : l’équipe cherche les meilleurs importateurs pour vous ramener le vrai goût du Bosphore.',
+    ],
+    saviezVous: 'En anglais, le lokum porte un joli surnom : « Turkish delight », le délice turc.',
+    produits: [],
+  },
+  {
+    id: 'liban', pays: 'Liban', drapeau: '🇱🇧', ville: 'Beyrouth',
+    lat: 33.89, lon: 35.5, iso: ['422'], selection: 'afrique', aVenir: true,
+    titre: 'Prochaine escale : les biscuits des fêtes',
+    histoire: [
+      'Au Liban, à Pâques comme à l’Aïd, les familles se réunissent pour façonner les maamouls : de petits biscuits de semoule fourrés aux dattes, aux pistaches ou aux noix, pressés dans des moules de bois sculptés.',
+      'Fleur d’oranger, eau de rose, pistache : des saveurs florales qui racontent des traditions millénaires. Cette escale arrive bientôt au P’tit Glouton.',
+    ],
+    saviezVous: 'La forme du maamoul change selon sa garniture : on devine ce qu’il cache avant même d’y goûter.',
+    produits: [],
+  },
+];
+
+export const ZONE_INSOLITE = {
+  id: 'insolite', pays: 'La Zone Insolite', drapeau: '🌠', ville: 'En orbite autour du monde',
+  selection: 'insolite',
+  titre: 'Les bonbons venus d’Internet',
+  histoire: [
+    'Certaines gourmandises ne viennent pas d’un pays : elles viennent d’Internet. Elles tournent en orbite autour du monde, de vidéo en vidéo, jusqu’au jour où l’on peut enfin y goûter.',
+    'Défis à l’aveugle, bonbons géants, gommes qui s’épluchent comme un vrai fruit : bienvenue dans la section la plus folle de la boutique. Ici, on ne déguste pas seulement — on filme sa réaction.',
+  ],
+  saviezVous: 'Dans Bean Boozled, chaque bonbon délicieux a un jumeau identique… au goût de chaussette sale ou d’œuf pourri. Bonne chance !',
+  produits: [
+    { nom: 'Bean Boozled', marque: 'Jelly Belly', img: IMG + 'bean-boozled.jpeg', desc: 'La roulette des jelly beans : délicieux ou dégoûtant ?', saveurs: ['Défi de dégustation'] },
+    { nom: 'Dalgona Squid Game et biscuits Stranger Things', marque: 'Yummers', img: IMG + 'yummers-dalgona.png', format: '140 g et 135 g', saveurs: ['Vanille', 'Beurre', 'Chocolat et baies'] },
+    { nom: 'Peelerz, gommes à éplucher', marque: 'Amos', img: IMG + 'amos-peelerz.jpeg', format: '170 g', saveurs: ['Raisin', 'Orange', 'Banane', 'Pêche', 'Mangue', 'Litchi', 'Melon d’eau', 'Fruit de la passion', 'Kiwi'] },
+    { nom: 'Ourson géant', marque: 'Bonbon géant', img: IMG + 'ourson-geant.jpeg', saveurs: ['Framboise bleue', 'Mangue', 'Pomme verte'] },
+    { nom: 'Gummies rétro', marque: 'Fandom Snacks', img: IMG + 'fandom.png', format: '125 g', saveurs: ['Pac-Man', 'Space Invaders', 'Tetris'] },
+    { nom: 'Gummies thématiques', marque: 'eFrutti', img: IMG + 'efrutti.png', format: '77 g', saveurs: ['Boulangerie', 'Sac de lunch', 'Cinéma', 'Mardi taco'] },
+  ],
+};
+
+export const PANIERS = [
+  { nom: 'Découverte', prix: '25 à 40 $', emoji: '🎁', texte: 'Une première escale : quelques trouvailles d’un pays ou d’une région, avec sa carte de voyage illustrée.' },
+  { nom: 'Classique', prix: '50 à 75 $', emoji: '🧺', texte: 'Un vrai voyage : plusieurs pays, sucré et salé, présenté à la main avec ruban et papier de soie.' },
+  { nom: 'Premium', prix: '100 à 150 $ et plus', emoji: '👑', texte: 'Le tour du monde complet, pour les grandes occasions et les cadeaux d’entreprise. Composition sur mesure.' },
+];
