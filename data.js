@@ -319,7 +319,124 @@ const GLOU = {
   insolite: 'Bean Boozled : un bonbon sur deux goûte la chaussette. J’ai perdu trois fois.',
 };
 
+// ------------------------------------------------------------------
+// Contenu des films en épisodes : tradition, mot du pays, quiz, astuce de dégustation.
+// mot.lang : code de langue pour la prononciation par la voix du navigateur (si disponible).
+// quiz.bonne : index de la bonne réponse dans choix (l’ordre est mélangé à l’affichage).
+// ------------------------------------------------------------------
+const EPISODES = {
+  quebec: {
+    tradition: { titre: 'Le temps des sucres', texte: 'Chaque printemps, quand les nuits gèlent et que les jours dégèlent, l’eau d’érable se met à couler. On se retrouve à la cabane : on verse le sirop bouillant sur la neige, on l’enroule sur un bâton… et la tire est prête.', accessoires: ['🍁', '❄️', '🥞', '🪵'] },
+    mot: { mot: 'Se sucrer le bec', prononciation: 'se su-cré le bèk', sens: 'Manger des sucreries, se gâter un peu.', langue: 'Québécois', lang: 'fr-CA' },
+    quiz: { question: 'Quelle part du sirop d’érable mondial vient du Québec ?', choix: ['Environ les trois quarts', 'Environ 10 %', 'Environ la moitié'], bonne: 0, explication: 'Le Québec produit environ les trois quarts du sirop d’érable de la planète !' },
+    astuce: 'À savourer avec un chocolat chaud, après une journée dehors.',
+  },
+  coree: {
+    tradition: { titre: 'Le Pepero Day', texte: 'Le 11 novembre, les vitrines de Séoul débordent de boîtes de Pepero emballées comme des cadeaux. Amis, collègues, amoureux : on s’offre des bâtonnets pour se dire qu’on tient les uns aux autres.', accessoires: ['🎁', '🥢', '💝', '🍫'] },
+    mot: { mot: '맛있다', prononciation: 'ma-chit-ta', sens: 'C’est délicieux !', langue: 'Coréen', lang: 'ko-KR' },
+    quiz: { question: 'Pourquoi offre-t-on des Pepero le 11 novembre ?', choix: ['Parce que 11/11 ressemble à des bâtonnets', 'C’est l’anniversaire de Lotte', 'C’est la fête des récoltes'], bonne: 0, explication: 'Les quatre « 1 » de la date ressemblent à quatre Pepero alignés !' },
+    astuce: 'Les Buldak se dégustent avec un verre de lait… ou un lait à la banane !',
+  },
+  japon: {
+    tradition: { titre: 'Le porte-bonheur des examens', texte: 'En hiver, saison des examens d’entrée, les KitKat se glissent dans les sacs d’école. Certains emballages laissent même une place pour écrire un mot d’encouragement.', accessoires: ['🍫', '📚', '🌸', '✏️'] },
+    mot: { mot: 'いただきます', prononciation: 'i-ta-da-ki-mass', sens: 'Merci pour ce repas — on le dit avant de manger.', langue: 'Japonais', lang: 'ja-JP' },
+    quiz: { question: 'À quoi ressemble le mot « KitKat » en japonais ?', choix: ['« Tu vas sûrement réussir »', '« Bon voyage »', '« Encore un morceau »'], bonne: 0, explication: '« Kitto katto » sonne comme « kitto katsu » : tu vas sûrement réussir !' },
+    astuce: 'Le KitKat au matcha se savoure avec un thé vert bien chaud.',
+  },
+  chine: {
+    tradition: { titre: 'La fête de la mi-automne', texte: 'À la pleine lune de la mi-automne, les familles se réunissent dehors pour admirer la lune. On partage des gâteaux de lune et des lanternes illuminent les rues.', accessoires: ['🥮', '🏮', '🌕', '🍵'] },
+    mot: { mot: '好吃', prononciation: 'hao-tchi', sens: 'C’est bon !', langue: 'Mandarin', lang: 'zh-CN' },
+    quiz: { question: 'Quelle saveur de croustilles Lay’s existe en Chine ?', choix: ['La rose', 'La poutine', 'Le sirop d’érable'], bonne: 0, explication: 'Rose, concombre, mapo tofu… les saveurs suivent la cuisine des provinces.' },
+    astuce: 'Les pâtisseries se partagent avec une tasse de thé oolong.',
+  },
+  taiwan: {
+    tradition: { titre: 'Les marchés de nuit', texte: 'Shilin, Raohe, Ningxia : à Taipei, chaque soir, des centaines de kiosques s’allument. On grignote en marchant, d’un étal à l’autre, jusque tard dans la nuit.', accessoires: ['🧋', '🍡', '🏮', '🌙'] },
+    mot: { mot: '夜市', prononciation: 'yé-che', sens: 'Marché de nuit', langue: 'Mandarin de Taïwan', lang: 'zh-TW' },
+    quiz: { question: 'Quelle boisson est née à Taïwan ?', choix: ['Le thé aux perles', 'Le café latte', 'Le lait à la banane'], bonne: 0, explication: 'Le bubble tea a été inventé à Taïwan dans les années 1980.' },
+    astuce: 'Sortez les mochis 10 minutes avant : ils sont plus moelleux à température ambiante.',
+  },
+  vietnam: {
+    tradition: { titre: 'Le Têt', texte: 'Pour le Nouvel An lunaire, on nettoie la maison, on la décore de branches de fleurs de pêcher ou d’abricotier jaune, et les enfants reçoivent des enveloppes rouges porte-bonheur.', accessoires: ['🧧', '🌼', '🏮', '🍬'] },
+    mot: { mot: 'Ngon quá!', prononciation: 'ngonne koua', sens: 'C’est trop bon !', langue: 'Vietnamien', lang: 'vi-VN' },
+    quiz: { question: 'Que reçoivent les enfants pour le Têt ?', choix: ['Des enveloppes rouges', 'Des œufs en chocolat', 'Des chaussettes'], bonne: 0, explication: 'Les enveloppes rouges (lì xì) portent chance pour la nouvelle année.' },
+    astuce: 'Le bonbon au longane salé et piment : à goûter… lentement !',
+  },
+  thailande: {
+    tradition: { titre: 'Loy Krathong', texte: 'À la pleine lune de novembre, on dépose sur l’eau de petits radeaux de feuilles de bananier ornés de fleurs et de bougies. La rivière se couvre de lumières.', accessoires: ['🕯️', '🌸', '🌕', '🛶'] },
+    mot: { mot: 'อร่อย', prononciation: 'a-roï', sens: 'Délicieux !', langue: 'Thaï', lang: 'th-TH' },
+    quiz: { question: 'Quelles saveurs la cuisine thaïe cherche-t-elle à équilibrer ?', choix: ['Sucré, salé, acide et piquant', 'Seulement le sucré', 'Le chaud et le froid'], bonne: 0, explication: 'Souvent toutes à la fois, dans le même plat !' },
+    astuce: 'Le calmar épicé : un petit morceau à la fois, un verre d’eau à côté.',
+  },
+  france: {
+    tradition: { titre: 'L’heure du goûter', texte: 'Vers 16 h, à la sortie de l’école, c’est l’heure sacrée du goûter : un biscuit, un fruit, parfois un carré de chocolat glissé dans un morceau de pain.', accessoires: ['🍪', '🎒', '🥛', '🍫'] },
+    mot: { mot: 'Le goûter', prononciation: 'le gou-té', sens: 'La collation de 16 h des enfants en France.', langue: 'Français de France', lang: 'fr-FR' },
+    quiz: { question: 'D’où vient le nom LU ?', choix: ['Des initiales de Lefèvre et Utile', 'Du mot « lune »', 'Du nom d’un bateau'], bonne: 0, explication: 'Jean-Romain Lefèvre et Pauline-Isabelle Utile : L et U !' },
+    astuce: 'Les Barquettes se trempent… dans un verre de lait froid.',
+  },
+  allemagne: {
+    tradition: { titre: 'Les marchés de Noël', texte: 'En décembre, les places des villes allemandes s’illuminent de chalets en bois : pain d’épices, amandes grillées, chocolats… et, bien sûr, des sachets d’oursons.', accessoires: ['🎄', '🐻', '🥨', '⭐'] },
+    mot: { mot: 'Lecker!', prononciation: 'lè-keur', sens: 'Délicieux !', langue: 'Allemand', lang: 'de-DE' },
+    quiz: { question: 'Pourquoi la tablette Ritter Sport est-elle carrée ?', choix: ['Pour tenir dans la poche d’un veston sport', 'Pour s’empiler plus haut', 'À cause d’une erreur de moule'], bonne: 0, explication: 'C’était l’idée de Clara Ritter, en 1932.' },
+    astuce: 'La tablette carrée se partage en 16 carrés parfaits.',
+  },
+  'royaume-uni': {
+    tradition: { titre: 'L’afternoon tea', texte: 'L’après-midi, on sort la théière, les tasses fines et les biscuits. Et on débat du sujet le plus sérieux du pays : faut-il tremper son biscuit, et combien de temps ?', accessoires: ['🫖', '☕', '🍪', '☂️'] },
+    mot: { mot: 'A cuppa', prononciation: 'a keu-pa', sens: 'Une bonne tasse de thé.', langue: 'Anglais britannique', lang: 'en-GB' },
+    quiz: { question: 'Que veut dire « to hobnob » ?', choix: ['Passer du bon temps entre amis', 'Courir sous la pluie', 'Faire cuire de l’avoine'], bonne: 0, explication: 'Le Hobnob est donc le biscuit des bonnes jasettes !' },
+    astuce: 'Un Hobnob, trois secondes dans le thé, pas une de plus !',
+  },
+  'pays-bas': {
+    tradition: { titre: 'Le borrel du vendredi', texte: 'Le vendredi en fin d’après-midi, collègues et amis se retrouvent pour le vrijdagmiddagborrel — le borrel du vendredi — autour de noix, de cubes de fromage et de bitterballen.', accessoires: ['🧀', '🥜', '🌷', '🚲'] },
+    mot: { mot: 'Gezellig', prononciation: 'gue-zè-lirh', sens: 'Chaleureux, convivial : quand on est bien ensemble.', langue: 'Néerlandais', lang: 'nl-NL' },
+    quiz: { question: 'Comment appelle-t-on l’apéro aux Pays-Bas ?', choix: ['Le borrel', 'Le fika', 'La siesta'], bonne: 0, explication: 'Le fika, c’est la pause-café suédoise !' },
+    astuce: 'Les tijgernootjes en apéro, avec quelques cubes de gouda.',
+  },
+  italie: {
+    tradition: { titre: 'La colazione au bar', texte: 'Le matin, beaucoup d’Italiens s’arrêtent au bar du coin : un cappuccino, un cornetto, quelques mots avec le barista… et la journée peut commencer.', accessoires: ['☕', '🥐', '🛵', '🍋'] },
+    mot: { mot: 'Che buono!', prononciation: 'ké bouo-no', sens: 'Que c’est bon !', langue: 'Italien', lang: 'it-IT' },
+    quiz: { question: 'Que veut dire « misura » en italien ?', choix: ['Mesure', 'Matin', 'Miel'], bonne: 0, explication: 'Misura : le plaisir, avec mesure.' },
+    astuce: 'Un croissant Misura et un café : la colazione à la maison.',
+  },
+  mexique: {
+    tradition: { titre: 'Le Día de Muertos', texte: 'Début novembre, les familles décorent des autels de fleurs orange, de bougies et de papel picado — des guirlandes de papier découpé — pour honorer leurs proches dans la joie et les couleurs.', accessoires: ['🌼', '🕯️', '💀', '🎉'] },
+    mot: { mot: '¡Qué rico!', prononciation: 'ké rri-ko', sens: 'Que c’est bon !', langue: 'Espagnol du Mexique', lang: 'es-MX' },
+    quiz: { question: 'En quelle année sont nés les Takis ?', choix: ['1999', '1950', '2015'], bonne: 0, explication: 'Les Takis sont nés au Mexique en 1999.' },
+    astuce: 'Takis et quartier de lime fraîche : le duo des amateurs de piquant.',
+  },
+  'afrique-ouest': {
+    tradition: { titre: 'La grande marmite', texte: 'Dans bien des familles ouest-africaines, le grand repas des fêtes rassemble tout le monde autour d’une immense marmite de riz jollof, partagée entre voisins et amis.', accessoires: ['🥘', '🍌', '🥜', '🎶'] },
+    mot: { mot: 'Chop', prononciation: 'tchop', sens: 'Manger, en pidgin nigérian.', langue: 'Pidgin nigérian', lang: 'en-NG' },
+    quiz: { question: 'Quels pays se disputent la meilleure recette de riz jollof ?', choix: ['Le Nigeria et le Ghana', 'Le Maroc et l’Égypte', 'Le Kenya et l’Éthiopie'], bonne: 0, explication: 'Une rivalité amicale… et très savoureuse !' },
+    astuce: 'Les chin chin à la muscade se grignotent comme du maïs soufflé.',
+  },
+  'afrique-du-sud': {
+    tradition: { titre: 'Le braai', texte: 'Le braai, c’est plus qu’un barbecue : c’est un moment de rassemblement. On allume un feu de bois, on jase longtemps avant que la viande grille, et tout le monde est le bienvenu.', accessoires: ['🔥', '🥩', '🌽', '☀️'] },
+    mot: { mot: 'Lekker', prononciation: 'lè-keur', sens: 'Super, délicieux : on l’entend partout en Afrique du Sud.', langue: 'Afrikaans', lang: 'af-ZA' },
+    quiz: { question: 'Qu’est-ce que le chakalaka ?', choix: ['Une relish de légumes épicée', 'Une danse traditionnelle', 'Un oiseau'], bonne: 0, explication: 'Une relish née dans les townships de Johannesburg.' },
+    astuce: 'Les croustilles chakalaka, avec une trempette fraîche.',
+  },
+  turquie: {
+    tradition: { titre: 'L’art de recevoir', texte: 'En Turquie, on offre à l’invité un thé dans un petit verre en forme de tulipe, souvent avec des loukoums. Refuser une deuxième tournée ? Presque impossible !', accessoires: ['🍵', '🍬', '🌹', '🌙'] },
+    mot: { mot: 'Afiyet olsun', prononciation: 'a-fi-yèt ol-sounn', sens: 'Bon appétit !', langue: 'Turc', lang: 'tr-TR' },
+    quiz: { question: 'Comment appelle-t-on le lokum en anglais ?', choix: ['Turkish delight', 'Sweet cube', 'Rose candy'], bonne: 0, explication: 'Le « délice turc » !' },
+    astuce: 'Escale à venir : dites-nous en boutique quelles saveurs vous aimeriez goûter !',
+  },
+  liban: {
+    tradition: { titre: 'Les maamouls de fête', texte: 'Avant Pâques et l’Aïd, la cuisine devient un atelier : petits et grands remplissent la pâte, la pressent dans les moules de bois, puis saupoudrent de sucre glace.', accessoires: ['🌰', '🌸', '🍪', '🌿'] },
+    mot: { mot: 'Sahtein', prononciation: 'sah-tèïn', sens: 'Bon appétit — littéralement « deux santés ».', langue: 'Arabe libanais', lang: 'ar-LB' },
+    quiz: { question: 'Avec quoi façonne-t-on les maamouls ?', choix: ['Des moules en bois sculptés', 'Une imprimante 3D', 'Des emporte-pièces en plastique'], bonne: 0, explication: 'Chaque forme de moule annonce une garniture différente.' },
+    astuce: 'Escale à venir : les maamouls arrivent bientôt en boutique.',
+  },
+  insolite: {
+    tradition: { titre: 'Le défi de dégustation', texte: 'Sur TikTok et YouTube, les défis de dégustation font le tour du monde : on goûte à l’aveugle, on filme sa réaction, on partage. Le pire bonbon devient le meilleur souvenir.', accessoires: ['📱', '😱', '🎬', '🍬'] },
+    mot: { mot: 'Mukbang', prononciation: 'meuk-bang', sens: 'Vidéo où l’on mange devant la caméra — un mot venu de Corée.', langue: 'Coréen et Internet', lang: 'ko-KR' },
+    quiz: { question: 'Dans Bean Boozled, que risque-t-on de goûter ?', choix: ['Une chaussette sale', 'Du sirop d’érable', 'Du thé vert'], bonne: 0, explication: 'Chaussette sale, œuf pourri… bonne chance !' },
+    astuce: 'Jouez à Bean Boozled en famille : le perdant fait la vaisselle !',
+  },
+};
+
 for (const e of [...ESCALES, ZONE_INSOLITE]) {
   e.scene = SCENES[e.id];
   e.glou = GLOU[e.id];
+  Object.assign(e, EPISODES[e.id]);
 }

@@ -32,7 +32,9 @@ Tout se fait dans `data.js` :
 ## Glou et les films
 
 - **Glou** (`mascotte.js`) : la mascotte, un biscuit voyageur en casque d’aviateur. Il suit la souris des yeux, parle en bulles, réagit aux tampons (il croque !), propose des destinations si le visiteur hésite et ouvre un menu quand on clique sur lui. Ses répliques par pays sont dans `GLOU` (fin de `data.js`).
-- **Films** (`film.js`) : chaque escale a un mini-film animé (paysage en parallaxe, particules, émojis, narration, produits qui s’envolent, « Le saviez-vous ? »). Le décor de chaque pays est réglé dans `SCENES` (fin de `data.js`).
+- **Films** (`film.js`) : chaque escale a un film en 8 épisodes : ✈️ le voyage depuis Rimouski sur la carte (compteur de km), 📖 l’histoire (ciel qui passe au coucher du soleil), 🏮 une tradition, 🍬 les saveurs (un produit à la fois sous le projecteur, puis le conseil de Glou), 🗣️ le mot du pays (avec prononciation), 💡 le saviez-vous, ❓ un quiz interactif et 🎟️ le tampon. Bandes cinéma, grain, transitions en iris, barre d’épisodes cliquable, flèches ← → du clavier. Le décor de chaque pays est dans `SCENES`, les traditions, mots, quiz et conseils dans `EPISODES` (fin de `data.js`).
+- **Musique et voix** (`audio.js`) : musique d’ambiance générée par le navigateur (une gamme par région) et bruitages, activés par défaut ; narration à voix haute facultative (voix du navigateur).
+- **Le cinéma de Glou** : bouton « 🎬 Les films » — une affiche par pays, et « Tout regarder » enchaîne tous les films (tour du monde).
 - **Vos propres vidéos** : ajoutez `video: 'videos/coree.mp4'` à une escale (fichier dans `le-ptit-glouton/videos/`) : la vidéo remplace le paysage dessiné, dans la carte postale et dans le film.
 
 ## Fonctionnalités

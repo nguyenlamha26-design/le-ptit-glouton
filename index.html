@@ -78,6 +78,7 @@
   <!-- Barre du bas -->
   <div class="dock" hidden>
     <button id="btn-passeport" class="dock-btn">🧳 Mon passeport <span class="compteur">0/0</span></button>
+    <button id="btn-cinema" class="dock-btn" data-chapitre="cinema">🎬 Les films</button>
     <button id="btn-guide" class="dock-btn">▶ Voyage guidé</button>
   </div>
 
@@ -145,6 +146,23 @@
     <p class="eyebrow">Mon passeport gourmand</p>
     <h2 id="passeport-titre">Vos escales</h2>
     <div id="passeport-contenu"></div>
+  </dialog>
+
+  <dialog id="chapitre-cinema" class="chapitre cinema">
+    <button class="fermer" data-fermer-dialog aria-label="Fermer">×</button>
+    <p class="eyebrow">Le cinéma de Glou</p>
+    <div class="cinema-tete">
+      <div>
+        <h2>Un film par escale, huit épisodes chacun</h2>
+        <p>Le voyage sur la carte, l’histoire, une tradition, les saveurs, un mot de la langue, une anecdote, un quiz… et le tampon du passeport.</p>
+      </div>
+      <button class="btn btn-or" data-marathon>🍿 Tout regarder : le tour du monde</button>
+    </div>
+    <div class="cinema-reglages">
+      <button class="reglage" data-reglage="son" aria-pressed="true">🎵 Musique et bruitages</button>
+      <button class="reglage" data-reglage="voix" aria-pressed="false">🗣️ Narration à voix haute</button>
+    </div>
+    <div id="affiches" class="affiches"></div>
   </dialog>
 
   <div id="secours" hidden>

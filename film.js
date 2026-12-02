@@ -3,6 +3,7 @@
 // en ajoutant `video: 'videos/pays.mp4'` à l’escale dans data.js.
 
 import { svgGlou } from './mascotte.js';
+import { son, voix } from './audio.js';
 
 /* ------------------------------------------------------------------ */
 /* Décors (viewBox 1600 × 900, horizon vers y = 760)                    */
@@ -172,90 +173,400 @@ export function monterScene(conteneur, e, { densite = 1, emojis = true } = {}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Film plein écran                                                     */
+/* Film plein écran : 8 épisodes par pays                               */
 /* ------------------------------------------------------------------ */
 const echap = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const VITESSE = 30; // ms par lettre
+const VITESSE = 32; // ms par lettre des sous-titres
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const doux = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const parle = txt => txt.length * VITESSE + 1900;
 
-export function ouvrirFilm(e, { couleur, onFin, onPanier, onSuivant, onOuvert }) {
+export const EPISODES_FILM = [
+  { id: 'voyage', nom: 'Le voyage', icone: '✈️' },
+  { id: 'histoire', nom: 'L’histoire', icone: '📖' },
+  { id: 'tradition', nom: 'La tradition', icone: '🏮' },
+  { id: 'saveurs', nom: 'Les saveurs', icone: '🍬' },
+  { id: 'mot', nom: 'Le mot du pays', icone: '🗣️' },
+  { id: 'saviez', nom: 'Le saviez-vous ?', icone: '💡' },
+  { id: 'quiz', nom: 'Le quiz', icone: '❓' },
+  { id: 'fin', nom: 'Le tampon', icone: '🎟️' },
+];
+
+// Coupe un long paragraphe en sous-titres d’une ou deux phrases.
+function decouper(texte, max = 150) {
+  const phrases = texte.match(/[^.!?…]+[.!?…]+[»”)]?\s*|[^.!?…]+$/g) || [texte];
+  const out = []; let cur = '';
+  for (const p of phrases) { if (cur && (cur + p).length > max) { out.push(cur.trim()); cur = ''; } cur += p; }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function distanceKm(a, b) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+const projeter = (lat, lon) => [(lon + 180) / 360 * 4096, (90 - lat) / 180 * 2048];
+
+function confettis(conteneur) {
+  const cs = ['#F0607E', '#F5C97A', '#3FB58E', '#6E9BE8', '#B57BFF', '#E8843A'];
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('i');
+    s.className = 'confetti';
+    s.style.cssText = `--x:${rnd(-48, 48)}vw;--y:${rnd(-60, -20)}vh;--r:${rnd(-720, 720)}deg;--d:${rnd(0, .25)}s;background:${cs[i % cs.length]}`;
+    conteneur.appendChild(s);
+    setTimeout(() => s.remove(), 2200);
+  }
+}
+
+const OISEAUX = [0, 1, 2, 3, 4].map(i => `<svg viewBox="0 0 40 16" style="--i:${i}"><path d="M2 12 Q10 2 20 10 Q30 2 38 12" fill="none" stroke="#2b1530" stroke-width="2.6" stroke-linecap="round"/></svg>`).join('');
+
+export function ouvrirFilm(e, { couleur, carte, maison, depart, enchainer = false, suivantNom, onFin, onPanier, onSuivant, onOuvert, onVu } = {}) {
   const el = document.createElement('div');
   el.className = 'film';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Film : ${e.pays}`);
   el.style.setProperty('--c', couleur);
+  const prods = e.produits.filter(p => p.img || p.emoji).slice(0, 6);
+  const tr = e.tradition, mot = e.mot, quiz = e.quiz;
+  const ordreQuiz = quiz ? quiz.choix.map((c, i) => ({ c, i })).sort(() => Math.random() - .5) : [];
   const lettres = [...e.pays].map((l, i) => `<span style="animation-delay:${.3 + i * .05}s">${l === ' ' ? '&nbsp;' : echap(l)}</span>`).join('');
-  const prods = e.produits.filter(p => p.img || p.emoji);
+  const date = new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+  const insolite = e.lat == null;
+
   el.innerHTML = `
     <div class="film-scene"></div>
+    <div class="film-ciel"></div>
+    <div class="film-rayons"></div>
+    <div class="film-oiseaux">${OISEAUX}</div>
     <div class="film-voile"></div>
-    <div class="film-titre"><div class="film-drapeau">${e.drapeau}</div><h2>${lettres}</h2><p>${echap(e.titre)}</p></div>
-    <div class="film-produits">${prods.map((p, i) => `<figure class="film-produit" style="--i:${i};--n:${prods.length}">${p.img ? `<img src="${p.img}" alt="">` : `<span>${p.emoji}</span>`}<figcaption>${echap(p.nom)}</figcaption></figure>`).join('')}</div>
-    <div class="film-saviez"><strong>💡 Le saviez-vous ?</strong><p>${echap(e.saviezVous)}</p></div>
-    <div class="film-fin">
-      <p class="film-fin-titre">${e.drapeau} ${echap(e.pays)}</p>
+
+    <section class="ep ep-voyage"><canvas class="ep-carte"></canvas>
+      <div class="ep-compteur"><span class="km">0</span><small></small></div></section>
+
+    <section class="ep ep-histoire"><div class="ep-carton"><div class="film-drapeau">${e.drapeau}</div><h2>${lettres}</h2><p>${echap(e.titre)}</p></div></section>
+
+    ${tr ? `<section class="ep ep-tradition">
+      <div class="parchemin"><span class="parchemin-sur">Tradition · ${echap(e.pays)}</span><h3>${echap(tr.titre)}</h3><span class="parchemin-orne">✦ ✦ ✦</span></div>
+      <div class="accessoires">${tr.accessoires.map((a, i) => `<span style="--i:${i}">${a}</span>`).join('')}</div></section>` : ''}
+
+    <section class="ep ep-saveurs"><div class="projecteur"></div><div class="vedette-zone"></div>
+      ${e.astuce ? `<div class="ep-astuce"><span class="ep-astuce-icone">🧁</span><strong>Le conseil de Glou</strong><p>${echap(e.astuce)}</p></div>` : ''}</section>
+
+    ${mot ? `<section class="ep ep-mot"><div class="mot-carte">
+      <span class="mot-langue">🗣️ ${echap(mot.langue)}</span>
+      <h3 class="mot-mot" lang="${mot.lang}">${mot.mot.split(' ').map((w, i) => `<span style="--i:${i}">${echap(w)}</span>`).join(' ')}</h3>
+      <div class="mot-pron"><button class="mot-son" data-f="prononcer" aria-label="Écouter la prononciation">🔊</button><span>« ${echap(mot.prononciation)} »</span></div>
+      <p class="mot-sens">${echap(mot.sens)}</p></div></section>` : ''}
+
+    <section class="ep ep-saviez"><div class="film-saviez"><span class="saviez-ampoule">💡</span><strong>Le saviez-vous ?</strong><p></p></div></section>
+
+    ${quiz ? `<section class="ep ep-quiz"><div class="quiz-carte">
+      <span class="quiz-badge">❓ Le quiz de Glou · ${e.drapeau}</span>
+      <h3>${echap(quiz.question)}</h3>
+      <div class="quiz-choix">${ordreQuiz.map((o, k) => `<button class="quiz-btn" data-choix="${o.i}"><b>${'ABC'[k]}</b>${echap(o.c)}</button>`).join('')}</div>
+      <p class="quiz-resultat" aria-live="polite"></p></div></section>` : ''}
+
+    <section class="ep ep-fin">
+      <div class="fin-tampon"><span class="fin-drapeau">${e.drapeau}</span><strong>${echap(e.pays)}</strong><small>Escale tamponnée · ${date}</small></div>
+      <p class="film-fin-titre">Merci d’avoir voyagé avec Glou !</p>
+      <p class="fin-compte" aria-live="polite"></p>
       <div class="film-fin-actions">
+        ${enchainer ? '<button class="btn btn-fantome" data-f="rester">✋ Rester ici</button>' : ''}
         <button class="btn btn-or" data-f="lire">📖 Lire l’histoire</button>
         ${e.aVenir ? '' : '<button class="btn btn-or" data-f="panier">🎁 Offrir en panier</button>'}
-        <button class="btn btn-fantome" data-f="suivant">✈️ Film suivant</button>
+        <button class="btn btn-fantome" data-f="suivant">✈️ ${suivantNom ? `Film suivant : ${echap(suivantNom)}` : 'Film suivant'}</button>
         <button class="btn btn-fantome" data-f="revoir">↻ Revoir</button>
-      </div>
-    </div>
+      </div></section>
+
+    <div class="film-iris"></div>
+    <div class="film-grain"></div>
+    <div class="film-bande haut"></div><div class="film-bande bas"></div>
+    <div class="film-chap"><small></small><strong></strong></div>
     <div class="film-glou">${svgGlou()}</div>
     <p class="film-sous-titre" aria-live="polite"></p>
-    <div class="film-controles">
+    <div class="film-entete">
+      <span class="film-nom">${e.drapeau} ${echap(e.pays)}</span>
       <button class="film-btn" data-f="pause" aria-label="Pause">⏸</button>
-      <div class="film-progression"><span></span></div>
+      <button class="film-btn" data-f="son" aria-label="Musique">${son.actif ? '🔊' : '🔈'}</button>
+      ${voix.disponible ? `<button class="film-btn ${voix.actif ? 'on' : ''}" data-f="voix" aria-label="Narration à voix haute" title="Narration à voix haute">🗣️</button>` : ''}
       <button class="film-btn" data-f="fermer" aria-label="Fermer le film">✕</button>
-    </div>`;
+    </div>
+    <nav class="film-chapitres" aria-label="Épisodes"></nav>`;
   document.body.appendChild(el);
-  const particules = monterScene(el.querySelector('.film-scene'), e, { densite: 1.2 });
-  const glou = el.querySelector('.glou');
-  const sousTitre = el.querySelector('.film-sous-titre');
-  const barre = el.querySelector('.film-progression span');
-  const btnPause = el.querySelector('[data-f="pause"]');
 
-  // Ligne de temps
-  const etapes = [];
-  let t = 0;
-  const ajouter = (duree, entree, texte) => { etapes.push({ debut: t, fin: t + duree, entree, texte }); t += duree; };
-  ajouter(4200, 'titre');
-  for (const p of e.histoire) ajouter(p.length * VITESSE + 2600, 'histoire', p);
-  if (prods.length) ajouter(2400 + prods.length * 900, 'produits', e.glou || 'Miam ! Tout ça est dans nos valises.');
-  ajouter(e.saviezVous.length * VITESSE + 3000, 'saviez');
-  const total = t;
-  ajouter(1e9, 'fin');
+  const $ = s => el.querySelector(s);
+  const particules = monterScene($('.film-scene'), e, { densite: 1.2 });
+  const glou = $('.glou');
+  const sousTitre = $('.film-sous-titre');
+  const btnPause = $('[data-f="pause"]');
+  const irisEl = $('.film-iris'), chapEl = $('.film-chap');
+  const humeur = h => { if (!h) return; glou.classList.remove('saute', 'mange', 'salue', 'etonne'); void glou.getBoundingClientRect(); glou.classList.add(h); };
+  const relancer = n => { n.classList.remove('go'); void n.offsetWidth; n.classList.add('go'); };
+  const seg = (duree, o = {}) => ({ duree, ...o });
 
-  let ecoule = 0, enPause = false, dernier = performance.now(), courante = null, vivant = true;
-  const humeurGlou = h => { glou.classList.remove('saute', 'mange', 'salue', 'etonne'); void glou.getBoundingClientRect(); glou.classList.add(h); };
+  /* ---------------- Épisode 1 : le voyage sur la carte ---------------- */
+  const can = $('.ep-carte'), ctx2 = can.getContext('2d');
+  const [x0, y0] = projeter(maison.lat, maison.lon);
+  let x1, y1;
+  if (insolite) { x1 = x0 + 520; y1 = -520; }
+  else { [x1, y1] = projeter(e.lat, e.lon); if (x1 - x0 > 2048) x1 -= 4096; else if (x0 - x1 > 2048) x1 += 4096; }
+  const dpx = Math.hypot(x1 - x0, y1 - y0), chezNous = dpx < 20;
+  // trajet en courbe de Bézier cubique (boucle autour de Rimouski pour le Québec)
+  const B = chezNous
+    ? [[x0, y0], [x0 + 230, y0 - 250], [x0 - 230, y0 - 250], [x0, y0]]
+    : (() => { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - dpx * .3; return [[x0, y0], [x0 + (cx - x0) * 2 / 3, y0 + (cy - y0) * 2 / 3], [x1 + (cx - x1) * 2 / 3, y1 + (cy - y1) * 2 / 3], [x1, y1]]; })();
+  const bez = t => { const u = 1 - t; return [0, 1].map(k => u * u * u * B[0][k] + 3 * u * u * t * B[1][k] + 3 * u * t * t * B[2][k] + t * t * t * B[3][k]); };
+  const km = insolite || chezNous ? 0 : distanceKm(maison, e);
+  const etoilesV = insolite ? Array.from({ length: 70 }, () => [x0 + rnd(-900, 1500), rnd(-1100, 60), rnd(1, 3.4)]) : [];
+  const kmEl = $('.km'), kmLegende = $('.ep-compteur small');
+  let arrive = false;
 
-  function entrer(et) {
-    el.dataset.etape = et.entree;
-    if (et.entree === 'titre') humeurGlou('salue');
-    if (et.entree === 'produits') humeurGlou('saute');
-    if (et.entree === 'saviez') humeurGlou('etonne');
-    if (et.entree === 'fin') { humeurGlou('mange'); sousTitre.textContent = ''; glou.classList.remove('parle'); }
+  function dessinerVoyage(tc, D) {
+    const r = can.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
+    if (can.width !== Math.round(r.width * dpr)) { can.width = Math.round(r.width * dpr); can.height = Math.round(r.height * dpr); }
+    const W = can.width, H = can.height;
+    const u = clamp(tc / D), pA = .14, pB = .82;
+    const p = doux(clamp((u - pA) / (pB - pA)));
+    const [px, py] = bez(p);
+    const s = Math.sin(Math.PI * p);
+    const large = chezNous ? 760 : Math.min(3400, Math.max(1000, dpx * 1.45));
+    let w = lerp(640, large, s);
+    if (u < pA) w = lerp(480, 640, doux(u / pA));
+    if (u > pB) w = lerp(640, 500, doux((u - pB) / (1 - pB)));
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - dpx * .18;
+    const cxv = lerp(px, mx, s * .65), cyv = lerp(py, my, s * .65);
+    const k = W / w, h = H / k, vx = cxv - w / 2, vy = cyv - h / 2;
+    const X = x => (x - vx) * k, Y = y => (y - vy) * k;
+    ctx2.fillStyle = '#1c0f2b'; ctx2.fillRect(0, 0, W, H);
+    // étoiles de l’espace (Zone Insolite)
+    for (const [sx, sy, sr] of etoilesV) { ctx2.fillStyle = `rgba(255,244,214,${.4 + .6 * Math.abs(Math.sin(tc / 400 + sx))})`; ctx2.beginPath(); ctx2.arc(X(sx), Y(sy), sr * k * .6, 0, 7); ctx2.fill(); }
+    if (carte) for (const dx of [-4096, 0, 4096]) {
+      if (dx + 4096 < vx || dx > vx + w) continue;
+      ctx2.drawImage(carte, X(dx), Y(0), 4096 * k, 2048 * k);
+    }
+    // trajet : pointillés puis traînée dorée
+    ctx2.lineCap = 'round';
+    ctx2.setLineDash([10 * k, 12 * k]); ctx2.lineWidth = 3 * k; ctx2.strokeStyle = 'rgba(254,250,244,.55)';
+    ctx2.beginPath(); ctx2.moveTo(X(B[0][0]), Y(B[0][1])); ctx2.bezierCurveTo(X(B[1][0]), Y(B[1][1]), X(B[2][0]), Y(B[2][1]), X(B[3][0]), Y(B[3][1])); ctx2.stroke();
+    ctx2.setLineDash([]); ctx2.lineWidth = 6 * k; ctx2.strokeStyle = couleur; ctx2.shadowColor = couleur; ctx2.shadowBlur = 18;
+    ctx2.beginPath();
+    for (let i = 0; i <= 60; i++) { const [a, b] = bez(p * i / 60); i ? ctx2.lineTo(X(a), Y(b)) : ctx2.moveTo(X(a), Y(b)); }
+    ctx2.stroke(); ctx2.shadowBlur = 0;
+    // repères
+    const onde = (tc / 1400) % 1;
+    const repere = (x, y, txt, actif) => {
+      ctx2.fillStyle = couleur; ctx2.beginPath(); ctx2.arc(X(x), Y(y), 9 * k, 0, 7); ctx2.fill();
+      ctx2.strokeStyle = '#fefaf4'; ctx2.lineWidth = 3 * k; ctx2.stroke();
+      if (actif) { ctx2.strokeStyle = `rgba(245,201,122,${1 - onde})`; ctx2.lineWidth = 3 * k; ctx2.beginPath(); ctx2.arc(X(x), Y(y), (10 + onde * 40) * k, 0, 7); ctx2.stroke(); }
+      ctx2.font = `800 ${Math.round(22 * k)}px "Nunito", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+      ctx2.textAlign = 'center'; ctx2.textBaseline = 'bottom';
+      const tw = ctx2.measureText(txt).width + 22 * k;
+      ctx2.fillStyle = 'rgba(20,11,29,.78)'; ctx2.beginPath(); ctx2.roundRect(X(x) - tw / 2, Y(y) - 58 * k, tw, 36 * k, 18 * k); ctx2.fill();
+      ctx2.fillStyle = '#fefaf4'; ctx2.fillText(txt, X(x), Y(y) - 28 * k);
+    };
+    repere(x0, y0, '🏠 Rimouski', p < .05 || chezNous);
+    if (!chezNous && !insolite && p > .6) repere(x1, y1, `${e.drapeau} ${e.ville}`, p >= 1);
+    if (insolite && p > .6) { ctx2.font = `${Math.round(60 * k)}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle'; ctx2.fillText('🌐', X(x1), Y(y1)); }
+    // l’avion de Glou
+    const [ax, ay] = bez(Math.min(1, p + .01)), [bx, by] = bez(Math.max(0, p - .01));
+    const ang = Math.atan2(ay - by, ax - bx);
+    ctx2.save(); ctx2.translate(X(px), Y(py)); ctx2.rotate(ang + Math.PI / 4);
+    ctx2.font = `${Math.round(46 * k * (w / 900) ** .35)}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle'; ctx2.shadowColor = 'rgba(0,0,0,.5)'; ctx2.shadowBlur = 10;
+    ctx2.fillText('✈️', 0, 0); ctx2.restore();
+    // compteur
+    if (insolite) { kmEl.textContent = Math.round(p * 400).toLocaleString('fr-CA') + ' km'; kmLegende.textContent = 'd’altitude… et au-delà !'; }
+    else if (chezNous) { kmEl.textContent = '0 km'; kmLegende.textContent = 'on est à la maison !'; }
+    else { kmEl.textContent = Math.round(km * p).toLocaleString('fr-CA') + ' km'; kmLegende.textContent = 'depuis Rimouski'; }
+    if (p >= 1 && !arrive) { arrive = true; son.pop(); humeur('saute'); }
+  }
+
+  /* ---------------- Épisode 4 : les saveurs ---------------- */
+  const secSaveurs = $('.ep-saveurs'), zone = $('.vedette-zone');
+  function montrerProduit(p, i) {
+    secSaveurs.classList.remove('astuce');
+    const visuel = p.img ? `<img src="${p.img}" alt="">` : `<span class="vedette-emoji">${p.emoji}</span>`;
+    zone.innerHTML = `<figure class="vedette"><div class="vedette-img">${visuel}</div>
+      <figcaption><small>${echap(p.marque)}</small><strong>${echap(p.nom)}</strong>${p.format ? `<em>${echap(p.format)}</em>` : ''}</figcaption>
+      <div class="puces-saveurs">${(p.saveurs || []).slice(0, 6).map((s, k) => `<span style="--k:${k}">${echap(s)}</span>`).join('')}</div>
+      <span class="vedette-num">${i + 1} / ${prods.length}</span></figure>`;
+    son.pop(); humeur(i % 2 ? 'mange' : 'saute');
+  }
+
+  /* ---------------- Épisode 7 : le quiz ---------------- */
+  let repondu = false;
+  const resultat = $('.quiz-resultat');
+  function repondre(choix) {
+    if (repondu || !quiz) return;
+    repondu = true;
+    const bon = choix === quiz.bonne;
+    el.querySelectorAll('.quiz-btn').forEach(b => {
+      b.disabled = true;
+      const i = +b.dataset.choix;
+      if (i === quiz.bonne) b.classList.add('bon');
+      else if (i === choix) b.classList.add('faux');
+    });
+    if (bon) { son.bravo(); confettis(el); humeur('saute'); }
+    else { son.oups(); humeur('etonne'); }
+    const txt = (bon ? 'Bravo ! ' : choix < 0 ? 'Réponse : ' : 'Presque ! ') + quiz.explication;
+    const s2 = chQuiz.segs[1]; s2.texte = txt; s2.duree = parle(txt) + 1200;
+  }
+
+  /* ---------------- Construction des épisodes ---------------- */
+  const chapitres = [];
+  const ajouter = (id, o) => chapitres.push({ ...EPISODES_FILM.find(x => x.id === id), ...o });
+
+  const arrivee = insolite ? 'Cap sur… Internet ! On quitte la carte pour la Zone Insolite.'
+    : chezNous ? 'Pas besoin d’aller loin : notre première escale, c’est chez nous !'
+    : `Atterrissage à ${e.ville} ! ${Math.round(km).toLocaleString('fr-CA')} km de gourmandise. ${e.drapeau}`;
+  ajouter('voyage', {
+    humeur: 'salue',
+    segs: [seg(4600, { texte: 'Décollage de Rimouski, notre port d’attache… Attache ta tuque !' }), seg(5200, { texte: arrivee })],
+    entrer() { arrive = false; },
+    maj: dessinerVoyage,
+  });
+
+  const secHist = $('.ep-histoire');
+  const morceaux = e.histoire.flatMap(p => decouper(p));
+  ajouter('histoire', {
+    humeur: 'salue',
+    segs: [seg(4200, { faire: () => secHist.classList.add('carton') }),
+      ...morceaux.map((m, i) => seg(parle(m), { texte: m, faire: i ? null : () => secHist.classList.remove('carton') }))],
+    maj: (t, D) => el.style.setProperty('--soir', clamp(t / D).toFixed(3)),
+  });
+
+  if (tr) ajouter('tradition', {
+    humeur: 'etonne',
+    segs: [seg(2600, { faire: () => son.pop() }), ...decouper(tr.texte).map(m => seg(parle(m), { texte: m }))],
+  });
+
+  ajouter('saveurs', {
+    humeur: 'saute',
+    segs: prods.length
+      ? [...prods.map((p, i) => { const t = p.desc || `${p.nom}, de ${p.marque}${p.saveurs?.length ? ` : ${p.saveurs.slice(0, 3).join(', ')}…` : '.'}`; return seg(Math.max(4400, parle(t)), { texte: t, faire: () => montrerProduit(p, i) }); }),
+        ...(e.astuce ? [seg(parle(e.astuce) + 600, { texte: `Le conseil de Glou : ${e.astuce}`, faire: () => { secSaveurs.classList.add('astuce'); humeur('mange'); } })] : [])]
+      : [seg(5200, { texte: 'Les bonbons de cette escale sont encore dans l’avion… Ils arrivent bientôt en boutique !', faire: () => { zone.innerHTML = `<figure class="vedette"><div class="vedette-img"><span class="vedette-emoji">🧳</span></div><figcaption><strong>Bientôt en boutique</strong></figcaption></figure>`; } })],
+  });
+
+  if (mot) {
+    const secMot = $('.ep-mot');
+    const t1 = `En ${mot.langue.toLowerCase().startsWith('qu') ? 'québécois' : mot.langue.toLowerCase()}, on dit « ${mot.mot} ».`;
+    ajouter('mot', {
+      humeur: 'etonne',
+      segs: [seg(2800, { faire: () => { voix.dire(mot.mot, mot.lang, { forcer: son.actif }); } }),
+        seg(parle(t1), { texte: t1, faire: () => secMot.classList.add('pron') }),
+        seg(parle(mot.sens), { texte: mot.sens, faire: () => { secMot.classList.add('sens'); humeur('saute'); } })],
+      entrer() { secMot.classList.remove('pron', 'sens'); },
+    });
+  }
+
+  const pSaviez = $('.film-saviez p');
+  ajouter('saviez', {
+    humeur: 'etonne',
+    segs: [seg(parle(e.saviezVous) + 1200, { texte: e.saviezVous, cible: pSaviez })],
+    entrer() { pSaviez.textContent = ''; },
+  });
+
+  let chQuiz = null;
+  if (quiz) {
+    ajouter('quiz', {
+      humeur: 'saute',
+      segs: [seg(1800, { texte: 'Petit quiz ! Choisis ta réponse…', attendre: () => !repondu, auto: () => repondre(-1) }), seg(3000, { texte: '', cible: resultat })],
+      entrer() {
+        repondu = false; resultat.textContent = '';
+        el.querySelectorAll('.quiz-btn').forEach(b => { b.disabled = false; b.classList.remove('bon', 'faux'); });
+      },
+    });
+    chQuiz = chapitres[chapitres.length - 1];
+  }
+
+  const compte = $('.fin-compte');
+  const segFin = seg(enchainer ? 8000 : Infinity, { faire: () => { son.tampon(); humeur('mange'); onVu?.(e.id); } });
+  ajouter('fin', {
+    segs: [segFin],
+    maj: t => { compte.textContent = segFin.duree === Infinity ? '' : `Prochain pays dans ${Math.max(0, Math.ceil((segFin.duree - t) / 1000))} s…`; },
+  });
+
+  /* ---------------- Barre des épisodes ---------------- */
+  const nav = $('.film-chapitres');
+  nav.innerHTML = chapitres.map((c, i) => `<button class="film-ch" data-ch="${i}" title="${echap(c.nom)}"><span class="film-ch-icone">${c.icone}</span><span class="film-ch-nom">${echap(c.nom)}</span><i></i></button>`).join('');
+  const chips = [...nav.children];
+
+  /* ---------------- Moteur ---------------- */
+  const debutSeg = (c, i) => c.segs.slice(0, i).reduce((a, s) => a + s.duree, 0);
+  const dureeChap = c => c.segs.reduce((a, s) => a + s.duree, 0);
+  const indexSeg = (c, t) => { let a = 0; for (let i = 0; i < c.segs.length; i++) { a += c.segs[i].duree; if (t < a) return i; } return c.segs.length - 1; };
+
+  let ic = 0, tc = 0, iseg = -1, entre = false, enPause = false, vivant = true, attente = 0, dernier = performance.now();
+
+  function aller(i, transition = true) {
+    voix.taire();
+    ic = clamp(i, 0, chapitres.length - 1); iseg = -1; entre = false; attente = 0;
+    tc = transition ? -480 : 0;
+    if (transition) { relancer(irisEl); son.whoosh(); }
+    chips.forEach((b, k) => { b.classList.toggle('actif', k === ic); b.classList.toggle('vu', k < ic); });
+  }
+  function entrerChap(c) {
+    el.dataset.etape = c.id;
+    sousTitre.textContent = '';
+    chapEl.querySelector('small').textContent = `Épisode ${ic + 1} / ${chapitres.length}`;
+    chapEl.querySelector('strong').textContent = `${c.icone} ${c.nom}`;
+    relancer(chapEl);
+    c.entrer?.();
+    humeur(c.humeur);
   }
   function boucle(now) {
     if (!vivant) return;
-    const dt = Math.max(0, now - dernier); dernier = now;
-    if (!enPause) ecoule += dt;
-    const et = etapes.find(x => ecoule >= x.debut && ecoule < x.fin) || etapes[0];
-    if (et !== courante) { courante = et; entrer(et); }
-    if (et.texte) {
-      const n = Math.floor((ecoule - et.debut) / VITESSE);
-      sousTitre.textContent = et.texte.slice(0, n);
-      glou.classList.toggle('parle', n < et.texte.length && !enPause);
-    } else sousTitre.textContent = '';
-    barre.style.width = Math.min(100, (ecoule / total) * 100) + '%';
+    const dt = Math.min(100, Math.max(0, now - dernier)); dernier = now;
+    let c = chapitres[ic];
+    if (!enPause) {
+      let suivant = tc + dt;
+      if (suivant >= 0) {
+        if (!entre) { entre = true; entrerChap(c); }
+        const i = indexSeg(c, Math.max(0, tc)), s = c.segs[i], fin = debutSeg(c, i) + s.duree;
+        if (iseg === i && suivant >= fin) {
+          const attendre = s.attendre?.();
+          if (attendre || (s.texte && voix.parle())) {
+            suivant = fin - 1; attente += dt;
+            if (attendre && enchainer && attente > 14000) s.auto?.();
+          } else attente = 0;
+        }
+      }
+      tc = suivant;
+    }
+    if (entre) {
+      const D = dureeChap(c);
+      if (tc >= D) {
+        if (ic < chapitres.length - 1) aller(ic + 1);
+        else if (enchainer) { fermer(onSuivant); return; }
+      } else {
+        const i = indexSeg(c, Math.max(0, tc)), s = c.segs[i];
+        if (i !== iseg) {
+          iseg = i; sousTitre.textContent = '';
+          s.faire?.();
+          if (s.texte) voix.dire(s.texte);
+        }
+        if (s.texte) {
+          const n = Math.floor((tc - debutSeg(c, i)) / VITESSE);
+          (s.cible || sousTitre).textContent = s.texte.slice(0, n);
+          glou.classList.toggle('parle', n < s.texte.length && !enPause);
+        } else glou.classList.remove('parle');
+        c.maj?.(Math.max(0, tc), D);
+        chips[ic].style.setProperty('--p', D === Infinity ? 1 : clamp(tc / D).toFixed(3));
+      }
+    }
     requestAnimationFrame(boucle);
   }
-  requestAnimationFrame(boucle);
 
   function basculerPause(v = !enPause) {
     enPause = v; particules.pause = v; el.classList.toggle('pause', v);
     btnPause.textContent = v ? '▶' : '⏸'; btnPause.setAttribute('aria-label', v ? 'Lecture' : 'Pause');
+    voix.pause(v);
+    if (son.actif) v ? son.arreterMusique() : son.demarrerMusique(e.selection);
   }
   function fermer(apres) {
-    vivant = false; particules.stop();
+    if (!vivant) return;
+    vivant = false; particules.stop(); voix.taire(); son.arreterMusique();
     el.classList.add('sort');
     removeEventListener('keydown', clavier);
     setTimeout(() => el.remove(), 450);
@@ -263,18 +574,39 @@ export function ouvrirFilm(e, { couleur, onFin, onPanier, onSuivant, onOuvert })
   }
   function clavier(ev) {
     if (ev.key === 'Escape') fermer();
-    if (ev.key === ' ') { ev.preventDefault(); basculerPause(); }
+    else if (ev.key === ' ' && !ev.target.closest?.('button')) { ev.preventDefault(); basculerPause(); }
+    else if (ev.key === 'ArrowRight') aller(ic + 1);
+    else if (ev.key === 'ArrowLeft') aller(ic - 1);
   }
   addEventListener('keydown', clavier);
   el.addEventListener('click', ev => {
+    const ch = ev.target.closest('[data-ch]');
+    if (ch) { if (enPause) basculerPause(false); aller(+ch.dataset.ch); return; }
+    const choix = ev.target.closest('[data-choix]');
+    if (choix) { repondre(+choix.dataset.choix); return; }
     const b = ev.target.closest('[data-f]'); if (!b) return;
     const f = b.dataset.f;
     if (f === 'pause') basculerPause();
     if (f === 'fermer' || f === 'lire') fermer();
     if (f === 'panier') fermer(onPanier);
     if (f === 'suivant') fermer(onSuivant);
-    if (f === 'revoir') { ecoule = 0; courante = null; basculerPause(false); }
+    if (f === 'revoir') { basculerPause(false); aller(0); }
+    if (f === 'rester') { segFin.duree = Infinity; b.remove(); compte.textContent = ''; }
+    if (f === 'son') {
+      const on = son.basculer(); b.textContent = on ? '🔊' : '🔈';
+      on && !enPause ? son.demarrerMusique(e.selection) : son.arreterMusique();
+    }
+    if (f === 'voix') { const on = voix.basculer(); b.classList.toggle('on', on); if (on && iseg >= 0) { const s = chapitres[ic].segs[iseg]; if (s.texte) voix.dire(s.texte); } }
+    if (f === 'prononcer' && mot) {
+      const u = voix.dire(mot.mot, mot.lang, { forcer: true });
+      if (!u) { b.nextElementSibling.dataset.info = 'voix non installée sur cet appareil'; b.parentElement.classList.add('sans-voix'); }
+    }
   });
+
+  if (son.actif) son.demarrerMusique(e.selection);
+  const debut = Math.max(0, chapitres.findIndex(c => c.id === depart));
+  aller(debut, false);
+  requestAnimationFrame(t => { dernier = t; requestAnimationFrame(boucle); });
   requestAnimationFrame(() => el.classList.add('ouvert'));
   btnPause.focus();
   onOuvert?.();

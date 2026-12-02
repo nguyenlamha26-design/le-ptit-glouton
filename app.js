@@ -4,7 +4,8 @@ import { feature, mesh } from 'topojson-client';
 import { geoEquirectangular, geoPath, geoGraticule10 } from 'd3-geo';
 import { SELECTIONS, ESCALES, ZONE_INSOLITE, PANIERS } from './data.js';
 import { Mascotte, svgGlou } from './mascotte.js';
-import { ouvrirFilm, monterScene } from './film.js';
+import { ouvrirFilm, monterScene, svgDecor, EPISODES_FILM } from './film.js';
+import { son, voix } from './audio.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 // « Animations réduites » : on garde la magie (apparitions, arcs) mais sans grands mouvements de caméra.
@@ -423,6 +424,7 @@ function ouvrirEscale(id, { voler = true } = {}) {
     <div class="carte-postale">
       <div class="cp-scene"></div>
       <button class="cp-play" data-film><span class="cp-rond">▶</span><span>Regarder le film de l’escale</span></button>
+      <div class="cp-episodes">${EPISODES_FILM.slice(0, 7).map(c => `<button data-film-ep="${c.id}" title="${echap(c.nom)}" aria-label="Épisode : ${echap(c.nom)}">${c.icone}</button>`).join('')}</div>
     </div>
     <div class="tampon" aria-hidden="true"><span>Escale<br>tamponnée</span></div>
     <p class="eyebrow"><span class="point"></span>${echap(sel.nom)}</p>
@@ -485,6 +487,8 @@ function escaleSuivante() {
 let sceneCarte = null;
 panneau.addEventListener('click', ev => {
   if (ev.target.closest('[data-fermer-panneau]')) fermerPanneau();
+  const ep = ev.target.closest('[data-film-ep]');
+  if (ep && active) { lancerFilm(active, { depart: ep.dataset.filmEp }); return; }
   if (ev.target.closest('[data-film]') && active) lancerFilm(active);
   const visuel = ev.target.closest('.produit .visuel');
   if (visuel) {
@@ -495,7 +499,7 @@ panneau.addEventListener('click', ev => {
   }
   if (ev.target.closest('[data-suivante]')) { arreterGuide(); escaleSuivante(); }
 });
-addEventListener('keydown', ev => { if (ev.key === 'Escape' && panneauOuvert && !document.querySelector('dialog[open]')) fermerPanneau(); });
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && panneauOuvert && !filmOuvert && !document.querySelector('dialog[open]')) fermerPanneau(); });
 
 /* ------------------------------------------------------------------ */
 /* Passeport (localStorage)                                             */
@@ -543,6 +547,7 @@ function ouvrirChapitre(nom) {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (nom === 'paniers') rendrePaniers();
   if (nom === 'passeport') rendrePasseport();
+  if (nom === 'cinema') rendreCinema();
   const d = nom === 'passeport' ? $('#passeport') : $('#chapitre-' + nom);
   d.showModal(); d.scrollTop = 0;
   arreterGuide();
@@ -705,24 +710,61 @@ addEventListener('resize', () => {
 const glou = new Mascotte($('#glou'));
 let filmOuvert = false;
 
-function lancerFilm(id) {
+// Films déjà vus (salle de cinéma)
+const filmsVus = new Set(JSON.parse(localStorage.getItem('ptit-glouton-films') || '[]'));
+function marquerVu(id) { filmsVus.add(id); localStorage.setItem('ptit-glouton-films', JSON.stringify([...filmsVus])); }
+
+function lancerFilm(id, { depart, enchainer = false } = {}) {
   const e = PAR_ID[id]; if (!e) return;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
   if (active !== id) ouvrirEscale(id);
   arreterGuide();
   filmOuvert = true;
   glou.taire();
+  const i = VISITABLES.findIndex(x => x.id === id);
+  const dernier = enchainer && i === VISITABLES.length - 1;
+  const suivant = VISITABLES[(i + 1) % VISITABLES.length];
   ouvrirFilm(e, {
     couleur: SELECTIONS[e.selection].couleur,
+    carte, maison: MAISON, depart, enchainer: enchainer && !dernier,
+    suivantNom: suivant.pays,
+    onVu: marquerVu,
     onFin: () => { filmOuvert = false; },
     onPanier: () => ouvrirChapitre('paniers'),
     onSuivant: () => {
-      const i = VISITABLES.findIndex(x => x.id === id);
-      const suivant = VISITABLES[(i + 1) % VISITABLES.length].id;
-      ouvrirEscale(suivant);
-      setTimeout(() => lancerFilm(suivant), 500);
+      ouvrirEscale(suivant.id);
+      setTimeout(() => lancerFilm(suivant.id, { enchainer }), 500);
     },
   });
 }
+function marathon() { lancerFilm(VISITABLES[0].id, { enchainer: true }); }
+
+function rendreCinema() {
+  $('#affiches').innerHTML = TOUTES.map(e => {
+    const n = EPISODES_FILM.filter(c => c.id !== 'tradition' || e.tradition).length;
+    return `<button class="affiche ${e.aVenir ? 'a-venir' : ''}" data-film-id="${e.id}" style="--c:${SELECTIONS[e.selection].couleur}">
+      <div class="affiche-decor">${svgDecor({ id: 'affiche-' + e.id, ...e.scene })}</div>
+      <span class="affiche-drapeau" aria-hidden="true">${e.drapeau}</span>
+      ${filmsVus.has(e.id) ? '<span class="affiche-vu">✓ Vu</span>' : ''}
+      <div class="affiche-texte"><strong>${echap(e.pays)}</strong><small>${echap(e.titre)}</small><em>${n} épisodes${e.aVenir ? ' · bientôt en boutique' : ''}</em></div>
+    </button>`;
+  }).join('');
+  $('[data-reglage="son"]').setAttribute('aria-pressed', son.actif);
+  const bv = $('[data-reglage="voix"]');
+  bv.hidden = !voix.disponible; bv.setAttribute('aria-pressed', voix.actif);
+}
+$('#chapitre-cinema').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-film-id]');
+  if (a) return lancerFilm(a.dataset.filmId);
+  if (ev.target.closest('[data-marathon]')) return marathon();
+  const r = ev.target.closest('[data-reglage]');
+  if (r) {
+    const on = r.dataset.reglage === 'son' ? son.basculer() : voix.basculer();
+    r.setAttribute('aria-pressed', on);
+    if (on && r.dataset.reglage === 'voix') voix.dire('Bonjour ! Je suis Glou, et je vais te raconter le voyage.');
+    else if (on) son.pop();
+  }
+});
 
 function pasEncoreVisitee() {
   const reste = VISITABLES.filter(e => !visites.has(e.id));
@@ -755,6 +797,7 @@ function menuGlou() {
     actions: [
       { label: '🎲 Surprends-moi', fn: () => ouvrirEscale(pasEncoreVisitee().id) },
       { label: '🎬 Un film', fn: () => lancerFilm(active || pasEncoreVisitee().id) },
+      { label: '🍿 Le cinéma', fn: () => ouvrirChapitre('cinema') },
       { label: '💡 Une anecdote', fn: () => { const e = astuces[Math.floor(Math.random() * astuces.length)]; glou.dire(`${e.drapeau} ${e.saviezVous}`, { actions: [{ label: `Aller en ${e.pays}`, fn: () => ouvrirEscale(e.id) }], humeur: 'etonne' }); } },
       { label: '🧳 Passeport', fn: () => ouvrirChapitre('passeport') },
     ],
