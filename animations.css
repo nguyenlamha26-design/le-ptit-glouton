@@ -343,3 +343,36 @@
 @media (prefers-reduced-motion: reduce) {
   .cp-scene .decor-svg, .film-scene .decor-svg, .decor-svg .d-derive { animation: none !important; }
 }
+
+/* ================================================================== */
+/* Intro : ciel mystérieux (étoiles, nuages, lune, brume)              */
+/* ================================================================== */
+.intro-ciel { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.intro-etoiles { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro-lune { position: absolute; right: 13vw; top: 9vh; width: clamp(70px, 9vw, 120px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, #fff8e6, #f3dfb0 55%, #d9bd85);
+  box-shadow: 0 0 40px 10px rgba(255,236,190,.28), 0 0 140px 50px rgba(181,123,255,.16); opacity: .85; animation: lune 9s ease-in-out infinite; }
+.intro-lune::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 70% 64%, rgba(160,120,70,.25) 0 9%, transparent 10%), radial-gradient(circle at 44% 72%, rgba(160,120,70,.2) 0 6%, transparent 7%), radial-gradient(circle at 60% 30%, rgba(160,120,70,.18) 0 5%, transparent 6%); }
+@keyframes lune { 50% { box-shadow: 0 0 60px 16px rgba(255,236,190,.36), 0 0 180px 70px rgba(181,123,255,.22); } }
+
+.nuage { position: absolute; height: 120px; border-radius: 50%; filter: blur(14px);
+  background: radial-gradient(ellipse 30% 55% at 25% 60%, var(--nc) 0 60%, transparent 70%), radial-gradient(ellipse 28% 70% at 50% 45%, var(--nc) 0 60%, transparent 70%), radial-gradient(ellipse 30% 55% at 75% 62%, var(--nc) 0 60%, transparent 70%);
+  animation: nuage-derive var(--v) linear infinite; animation-delay: var(--d); }
+.nuage.n1 { --nc: rgba(181,123,255,.20); width: 520px; top: 8vh; --v: 95s; --d: -20s; }
+.nuage.n2 { --nc: rgba(240,96,126,.14); width: 680px; height: 150px; top: 30vh; --v: 130s; --d: -75s; }
+.nuage.n3 { --nc: rgba(110,155,232,.16); width: 440px; top: 58vh; --v: 80s; --d: -40s; }
+.nuage.n4 { --nc: rgba(254,250,244,.10); width: 760px; height: 170px; top: 70vh; --v: 150s; --d: -110s; }
+.nuage.n5 { --nc: rgba(245,201,122,.12); width: 380px; height: 100px; top: 18vh; --v: 70s; --d: -10s; animation-direction: reverse; }
+@keyframes nuage-derive { from { transform: translateX(-60vw); } to { transform: translateX(160vw); } }
+
+.intro-brume { position: absolute; left: -20%; right: -20%; bottom: -6vh; height: 38vh;
+  background: radial-gradient(ellipse 40% 60% at 20% 100%, rgba(181,123,255,.22), transparent 70%), radial-gradient(ellipse 45% 70% at 65% 100%, rgba(232,132,58,.2), transparent 70%), radial-gradient(ellipse 35% 55% at 95% 100%, rgba(110,155,232,.18), transparent 70%);
+  filter: blur(10px); animation: brume 18s ease-in-out infinite alternate; }
+@keyframes brume { to { transform: translateX(8%) scaleY(1.15); opacity: .75; } }
+
+.medaillon-halo { position: relative; display: inline-grid; place-items: center; }
+.medaillon-halo::before, .medaillon-halo::after { content: ""; position: absolute; inset: -26px; border-radius: 50%; pointer-events: none; }
+.medaillon-halo::before { background: conic-gradient(from 0deg, transparent, rgba(245,201,122,.55), transparent 30%, rgba(181,123,255,.5), transparent 60%, rgba(240,96,126,.45), transparent 85%);
+  mask: radial-gradient(circle, transparent 60%, #000 62%, #000 66%, transparent 70%); -webkit-mask: radial-gradient(circle, transparent 60%, #000 62%, #000 66%, transparent 70%); animation: tourne 14s linear infinite; }
+.medaillon-halo::after { inset: -44px; border: 1px dashed rgba(245,201,122,.3); animation: tourne 40s linear infinite reverse; }
+@media (max-width: 700px) { .nuage { transform-origin: left; scale: .6; } .intro-lune { right: 6vw; top: 5vh; } }

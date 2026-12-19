@@ -849,6 +849,60 @@ async function chargerCarte() {
 }
 chargerCarte();
 $('.intro-glou').innerHTML = svgGlou();
+cielIntro($('.intro-etoiles'));
+
+// Ciel de l’intro : étoiles qui scintillent, étoiles filantes et une constellation en forme de sucette.
+function cielIntro(c) {
+  const x = c.getContext('2d');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const teintes = ['255,250,235', '255,236,190', '210,190,255', '255,190,210', '190,215,255'];
+  let W = 0, H = 0, etoiles = [], filantes = [], prochaine = 1.5, t = 0, dernier = performance.now();
+  // sucette : un cercle de 7 étoiles et un bâton de 3
+  const consto = [...Array.from({ length: 7 }, (_, i) => [.16 + Math.cos(i / 7 * 6.283) * .05, .22 + Math.sin(i / 7 * 6.283) * .085]), [.19, .33], [.215, .43], [.24, .53]];
+  const liens = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0], [1, 7], [7, 8], [8, 9]];
+  function taille() {
+    const d = Math.min(devicePixelRatio, 2);
+    W = c.width = innerWidth * d; H = c.height = innerHeight * d;
+    etoiles = Array.from({ length: Math.round(innerWidth * innerHeight / 2600) }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(.4, 1.6) * d * (Math.random() < .06 ? 2 : 1), ph: rnd(0, 6.3), v: rnd(.6, 2.4), c: teintes[Math.floor(rnd(0, teintes.length))], p: rnd(.2, 1) }));
+  }
+  taille(); addEventListener('resize', taille);
+  const etoile = (sx, sy, r, a, col) => {
+    const g = x.createRadialGradient(sx, sy, 0, sx, sy, r * 4);
+    g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+    x.fillStyle = g; x.beginPath(); x.arc(sx, sy, r * 4, 0, 7); x.fill();
+    if (r > 1.8) { x.strokeStyle = `rgba(${col},${a * .5})`; x.lineWidth = .7; x.beginPath(); x.moveTo(sx - r * 6, sy); x.lineTo(sx + r * 6, sy); x.moveTo(sx, sy - r * 6); x.lineTo(sx, sy + r * 6); x.stroke(); }
+  };
+  function boucle(now) {
+    if ($('#intro').classList.contains('parti')) return;
+    const dt = Math.min(.05, (now - dernier) / 1000); dernier = now; t += dt;
+    x.clearRect(0, 0, W, H);
+    for (const s of etoiles) {
+      s.x -= s.p * 4 * dt; if (s.x < -10) s.x = W + 10; // lente dérive du ciel
+      etoile(s.x, s.y, s.r, .25 + .75 * Math.abs(Math.sin(t * s.v + s.ph)) * (.5 + s.p / 2), s.c);
+    }
+    // constellation qui se dessine peu à peu
+    const prog = Math.min(1, Math.max(0, (t - 1.5) / 6)), d = Math.min(devicePixelRatio, 2);
+    x.strokeStyle = 'rgba(245,201,122,.32)'; x.lineWidth = d; x.setLineDash([4 * d, 5 * d]);
+    liens.slice(0, Math.ceil(prog * liens.length)).forEach(([a, b]) => { x.beginPath(); x.moveTo(consto[a][0] * W, consto[a][1] * H); x.lineTo(consto[b][0] * W, consto[b][1] * H); x.stroke(); });
+    x.setLineDash([]);
+    consto.forEach(([px, py], i) => etoile(px * W, py * H, 2.2 * d, Math.min(1, prog * 3 - i * .15 + .3) * (.7 + .3 * Math.sin(t * 2 + i)), '255,236,190'));
+    // étoiles filantes
+    prochaine -= dt;
+    if (prochaine <= 0) { prochaine = rnd(2.5, 6); filantes.push({ x: rnd(.2, 1.1) * W, y: rnd(-.05, .35) * H, vx: -rnd(600, 950) * d, vy: rnd(250, 420) * d, vie: 0 }); }
+    filantes = filantes.filter(f => {
+      f.vie += dt; f.x += f.vx * dt; f.y += f.vy * dt;
+      const a = Math.max(0, 1 - f.vie / 1.1), l = .09;
+      const g = x.createLinearGradient(f.x, f.y, f.x - f.vx * l, f.y - f.vy * l);
+      g.addColorStop(0, `rgba(255,244,214,${a})`); g.addColorStop(1, 'rgba(255,244,214,0)');
+      x.strokeStyle = g; x.lineWidth = 2 * d; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(f.x, f.y); x.lineTo(f.x - f.vx * l, f.y - f.vy * l); x.stroke();
+      etoile(f.x, f.y, 1.6 * d, a, '255,244,214');
+      return a > 0;
+    });
+    requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+}
 
 btnPartir.addEventListener('click', () => lancerIntro());
 $('#btn-passer').addEventListener('click', () => { introAnnulee = true; caption.classList.remove('visible'); finirIntro(); });

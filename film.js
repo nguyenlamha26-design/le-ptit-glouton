@@ -164,7 +164,7 @@ export class Particules {
 /* ------------------------------------------------------------------ */
 /* Carte postale animée (en tête du panneau)                            */
 /* ------------------------------------------------------------------ */
-export function monterScene(conteneur, e, { densite = 1, emojis = true } = {}) {
+export function monterScene(conteneur, e, { densite = 1, emojis = false } = {}) {
   const sc = { id: e.id, ...e.scene };
   conteneur.innerHTML = (e.video
     ? `<video class="decor-video" src="${e.video}" autoplay muted loop playsinline></video>`
