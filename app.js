@@ -6,6 +6,7 @@ import { SELECTIONS, ESCALES, ZONE_INSOLITE, PANIERS } from './data.js';
 import { Mascotte, svgGlou } from './mascotte.js';
 import { ouvrirFilm, monterScene, svgDecor, EPISODES_FILM } from './film.js';
 import { son, voix } from './audio.js';
+import { creerBoutique, PRIX } from './boutique.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 // « Animations réduites » : on garde la magie (apparitions, arcs) mais sans grands mouvements de caméra.
@@ -404,7 +405,7 @@ const panneau = $('#panneau'), contenu = $('#panneau-contenu');
 let panneauOuvert = false;
 const echap = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function carteProduit(p, i) {
+function carteProduit(p, i, e) {
   const visuel = p.img ? `<img src="${p.img}" alt="${echap(p.nom)} de ${echap(p.marque)}" loading="lazy">` : `<span aria-hidden="true">${p.emoji || '🍬'}</span>`;
   const max = 7, puces = p.saveurs.slice(0, max).map(s => `<span>${echap(s)}</span>`).join('') + (p.saveurs.length > max ? `<span>+${p.saveurs.length - max} saveurs</span>` : '');
   return `<li class="produit" style="animation-delay:${.15 + i * .08}s">
@@ -412,7 +413,8 @@ function carteProduit(p, i) {
     <div><span class="marque-p">${echap(p.marque)}</span><strong>${echap(p.nom)}</strong>
     ${p.desc ? `<p class="desc">${echap(p.desc)}</p>` : ''}
     <div class="puces">${puces}</div>
-    ${p.format ? `<div class="format">Format : ${echap(p.format)}</div>` : ''}</div></li>`;
+    ${p.format ? `<div class="format">Format : ${echap(p.format)}</div>` : ''}
+    <div class="p-achat"><strong>${(PRIX[p.nom] ?? 4.99).toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })}</strong><button class="bq-ajouter" data-ajouter="${e.id}-${i}">＋ Ajouter au panier</button></div></div></li>`;
 }
 
 function ouvrirEscale(id, { voler = true } = {}) {
@@ -434,10 +436,11 @@ function ouvrirEscale(id, { voler = true } = {}) {
     <div class="histoire">${e.histoire.map(p => `<p>${echap(p)}</p>`).join('')}</div>
     <aside class="saviez"><strong>Le saviez-vous ?</strong>${echap(e.saviezVous)}</aside>
     ${e.produits.length
-      ? `<h4>Dans nos valises</h4><ul class="produits">${e.produits.map(carteProduit).join('')}</ul>`
+      ? `<h4>Dans nos valises</h4><ul class="produits">${e.produits.map((p, i) => carteProduit(p, i, e)).join('')}</ul>`
       : `<div class="bientot-boite">✈️ Escale en préparation — bientôt en boutique</div>`}
     <div class="cta-panneau">
-      ${e.aVenir ? '' : `<button class="btn btn-or" data-chapitre="paniers">🎁 Offrir ce voyage en panier</button>`}
+      ${e.produits.length ? `<button class="btn btn-or" data-boutique-pays="${e.id}">🛍️ Tous les produits : ${echap(e.pays)}</button>` : ''}
+      ${e.aVenir ? '' : `<button class="btn btn-choco" data-bq-page="atelier">🎁 Composer un panier cadeau</button>`}
       <button class="btn btn-choco" data-suivante>Escale suivante →</button>
     </div>`;
   contenu.scrollTop = 0; panneau.scrollTop = 0;
@@ -708,6 +711,8 @@ addEventListener('resize', () => {
 /* Glou, la mascotte, et les films                                      */
 /* ------------------------------------------------------------------ */
 const glou = new Mascotte($('#glou'));
+const boutique = creerBoutique({ escales: TOUTES, selections: SELECTIONS, glou, son, ouvrirEscale, adresse: 'La Grande Place, 80A, rue Saint-Germain Est' });
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-boutique-pays]'); if (b) boutique.ouvrir('catalogue', { pays: b.dataset.boutiquePays }); });
 let filmOuvert = false;
 
 // Films déjà vus (salle de cinéma)
@@ -730,7 +735,7 @@ function lancerFilm(id, { depart, enchainer = false } = {}) {
     suivantNom: suivant.pays,
     onVu: marquerVu,
     onFin: () => { filmOuvert = false; },
-    onPanier: () => ouvrirChapitre('paniers'),
+    onPanier: () => boutique.ouvrir('catalogue', { pays: e.produits.length ? id : undefined }),
     onSuivant: () => {
       ouvrirEscale(suivant.id);
       setTimeout(() => lancerFilm(suivant.id, { enchainer }), 500);
@@ -780,7 +785,7 @@ function reagirGlou(e, nouveau) {
     glou.dire('INCROYABLE ! Tu as fait le tour du monde ! Ton panier « Tour du monde » t’attend en boutique 🎉', { actions: [{ label: '🎁 Voir les paniers', fn: () => ouvrirChapitre('paniers') }], humeur: 'saute' });
   } else if (nouveau && n === 5) {
     glou.manger();
-    glou.dire('Cinq tampons déjà ! Avec tout ça, on peut composer un vrai panier voyage.', { actions: [film, { label: '🎁 Composer', fn: () => ouvrirChapitre('paniers') }], humeur: 'saute' });
+    glou.dire('Cinq tampons déjà ! Avec tout ça, on peut composer un vrai panier voyage.', { actions: [film, { label: '🎁 Composer', fn: () => boutique.ouvrir('atelier') }], humeur: 'saute' });
   } else if (nouveau && n === 1) {
     glou.manger();
     glou.dire('Premier tampon dans ton passeport ! ' + e.glou, { actions: [film] });
@@ -798,6 +803,8 @@ function menuGlou() {
       { label: '🎲 Surprends-moi', fn: () => ouvrirEscale(pasEncoreVisitee().id) },
       { label: '🎬 Un film', fn: () => lancerFilm(active || pasEncoreVisitee().id) },
       { label: '🍿 Le cinéma', fn: () => ouvrirChapitre('cinema') },
+      { label: '🛍️ La boutique', fn: () => boutique.ouvrir('catalogue') },
+      { label: '🎨 Emballer un cadeau', fn: () => boutique.ouvrir('atelier') },
       { label: '💡 Une anecdote', fn: () => { const e = astuces[Math.floor(Math.random() * astuces.length)]; glou.dire(`${e.drapeau} ${e.saviezVous}`, { actions: [{ label: `Aller en ${e.pays}`, fn: () => ouvrirEscale(e.id) }], humeur: 'etonne' }); } },
       { label: '🧳 Passeport', fn: () => ouvrirChapitre('passeport') },
     ],
@@ -810,7 +817,7 @@ let inactif;
 function relancerInactivite() {
   clearTimeout(inactif);
   inactif = setTimeout(() => {
-    if (!interfacePrete || filmOuvert || document.querySelector('dialog[open]')) return relancerInactivite();
+    if (!interfacePrete || filmOuvert || boutique.estOuverte() || document.querySelector('dialog[open]')) return relancerInactivite();
     const e = pasEncoreVisitee();
     glou.dire(`Psst… et si on allait ${e.id === 'insolite' ? 'dans la Zone Insolite' : `en ${e.pays}`} ? ${e.drapeau}`, { actions: [{ label: 'Allons-y !', fn: () => ouvrirEscale(e.id) }, { label: '🎬 Le film', fn: () => lancerFilm(e.id) }], humeur: 'salue' });
     relancerInactivite();
@@ -952,7 +959,8 @@ function finirIntro() {
   $('#btn-passer').hidden = true;
   demarrerInterface();
   const cible = location.hash.slice(1);
-  if (PAR_ID[cible]) ouvrirEscale(cible);
+  if (cible.startsWith('boutique')) { controls.enabled = true; boutique.ouvrir(cible === 'boutique-atelier' ? 'atelier' : 'catalogue'); }
+  else if (PAR_ID[cible]) ouvrirEscale(cible);
   else {
     if (vol) { vol.res(); vol = null; }
     controls.enabled = true;
@@ -976,3 +984,6 @@ function demarrerInterface() {
   majListe(); majCompteur();
   if (large()) basculerEscales(true);
 }
+
+// Lien direct vers la boutique : on passe l’introduction.
+if (location.hash.startsWith('#boutique')) finirIntro();

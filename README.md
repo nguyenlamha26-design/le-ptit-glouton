@@ -37,6 +37,14 @@ Tout se fait dans `data.js` :
 - **Le cinéma de Glou** : bouton « 🎬 Les films » — une affiche par pays, et « Tout regarder » enchaîne tous les films (tour du monde).
 - **Vos propres vidéos** : ajoutez `video: 'videos/coree.mp4'` à une escale (fichier dans `le-ptit-glouton/videos/`) : la vidéo remplace le paysage dessiné, dans la carte postale et dans le film.
 
+## La boutique en ligne
+
+`boutique.js` et `boutique.css` (bouton « 🛍️ Boutique », lien direct `…/#boutique`) :
+- **Catalogue** : tous les produits, regroupés par pays, avec filtres par sélection et par pays, recherche, tri par prix, choix de la saveur.
+- **Panier** (🛒) : quantités, sous-total, emballage, total ; gardé dans le navigateur. « Réserver ma commande » produit un bon de commande à imprimer ou copier : **le paiement et la cueillette se font en boutique** (pas de paiement en ligne).
+- **Atelier d’emballage** (`…/#boutique-atelier`) : panier en osier, bouquet, boîte cadeau, valise, bocal ou sac kraft, dessiné avec les vrais produits choisis ; couleur du ruban et du papier de soie, autocollants des pays, petit mot sur l’étiquette, et image téléchargeable.
+- **Prix** : les prix sont **indicatifs** et se modifient dans `PRIX` en haut de `boutique.js` ; les emballages (prix, nombre de places) dans `EMBALLAGES`.
+
 ## Fonctionnalités
 
 - Introduction animée « Du coin de la rue à l’autre bout du monde »

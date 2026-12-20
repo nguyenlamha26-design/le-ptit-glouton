@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Nunito:wght@400;600;700;800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="animations.css">
+  <link rel="stylesheet" href="boutique.css">
   <script type="importmap">
   {
     "imports": {
@@ -74,10 +75,16 @@
     <nav class="nav" aria-label="Navigation principale">
       <button class="nav-btn" data-toggle-escales aria-expanded="false" aria-controls="escales">🗺️ Escales</button>
       <button class="nav-btn" data-chapitre="histoire">Notre histoire</button>
+      <button class="nav-btn" data-bq-page="catalogue">🛍️ Boutique</button>
       <button class="nav-btn" data-chapitre="paniers">Paniers cadeaux</button>
       <button class="nav-btn" data-chapitre="trouver">Nous trouver</button>
+      <button class="nav-btn nav-panier" data-bq-tiroir aria-label="Mon panier">🛒 <span class="nav-compte" data-compte-panier>0</span></button>
     </nav>
   </header>
+
+  <!-- Boutique en ligne -->
+  <section id="boutique" class="boutique" aria-label="Boutique en ligne" hidden></section>
+  <aside id="tiroir-panier" class="tiroir" aria-label="Mon panier" hidden></aside>
 
   <!-- Liste des escales -->
   <aside id="escales" class="escales" aria-label="Liste des escales" hidden></aside>
@@ -136,6 +143,7 @@
     <h2>Offrez un voyage.</h2>
     <p class="lead">Composés à la main, nos paniers sont regroupés par pays, par occasion ou par saison, avec une carte qui raconte l’histoire de chaque destination.</p>
     <div id="liste-paniers" class="paniers"></div>
+    <p><button class="btn btn-or" data-bq-page="atelier">🎨 Composer mon panier en ligne</button> <button class="btn btn-choco" data-bq-page="catalogue">🍬 Voir le catalogue</button></p>
     <section class="itineraire">
       <h3>Votre panier sur mesure</h3>
       <div id="itineraire-contenu"></div>
