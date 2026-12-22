@@ -711,7 +711,7 @@ addEventListener('resize', () => {
 /* Glou, la mascotte, et les films                                      */
 /* ------------------------------------------------------------------ */
 const glou = new Mascotte($('#glou'));
-const boutique = creerBoutique({ escales: TOUTES, selections: SELECTIONS, glou, son, ouvrirEscale, adresse: 'La Grande Place, 80A, rue Saint-Germain Est' });
+const boutique = creerBoutique({ escales: TOUTES, selections: SELECTIONS, glou, son, ouvrirEscale, calme: REDUIT, adresse: 'La Grande Place, 80A, rue Saint-Germain Est' });
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-boutique-pays]'); if (b) boutique.ouvrir('catalogue', { pays: b.dataset.boutiquePays }); });
 let filmOuvert = false;
 

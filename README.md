@@ -42,7 +42,9 @@ Tout se fait dans `data.js` :
 `boutique.js` et `boutique.css` (bouton « 🛍️ Boutique », lien direct `…/#boutique`) :
 - **Catalogue** : tous les produits, regroupés par pays, avec filtres par sélection et par pays, recherche, tri par prix, choix de la saveur.
 - **Panier** (🛒) : quantités, sous-total, emballage, total ; gardé dans le navigateur. « Réserver ma commande » produit un bon de commande à imprimer ou copier : **le paiement et la cueillette se font en boutique** (pas de paiement en ligne).
-- **Atelier d’emballage** (`…/#boutique-atelier`) : panier en osier, bouquet, boîte cadeau, valise, bocal ou sac kraft, dessiné avec les vrais produits choisis ; couleur du ruban et du papier de soie, autocollants des pays, petit mot sur l’étiquette, et image téléchargeable.
+- **Atelier d’emballage en 3D** (`…/#boutique-atelier`) : panier en osier, bouquet, boîte cadeau, valise, bocal ou sac kraft, à faire tourner, garnis des vrais paquets choisis. Styles tout prêts, ruban et nœud, papier et motif, décorations (fleurs, eucalyptus, guirlande, sucettes, papillotes, confettis), décor, drapeaux des pays, petit mot sur l’étiquette et image téléchargeable. Les décorations sont comprises dans le prix de l’emballage.
+  - `emballage3d.js` : la scène (contenants, rubans, décorations, décors). `paquets.js` : la découpe de chaque paquet dans les photos du catalogue ; pour un nouveau produit, y ajouter une ligne (forme, taille, coins du paquet dans l’image), sinon une boîte de la maison avec son émoji est affichée.
+  - Sans WebGL, un dessin simplifié prend le relais. Une saveur sans photo est illustrée par un autre paquet de la même gamme.
 - **Prix** : les prix sont **indicatifs** et se modifient dans `PRIX` en haut de `boutique.js` ; les emballages (prix, nombre de places) dans `EMBALLAGES`.
 
 ## Fonctionnalités

@@ -29,11 +29,24 @@ export const EMBALLAGES = [
   { id: 'bocal', nom: 'Bocal en verre', emoji: '🫙', prix: 7, capacite: 8, texte: 'Un bocal transparent, idéal pour les petites douceurs.' },
   { id: 'sac', nom: 'Sac kraft', emoji: '🛍️', prix: 2, capacite: 10, texte: 'Simple et joli, pour un cadeau sur le pouce.' },
 ];
-const RUBANS = ['#d9332b', '#E8843A', '#F5C97A', '#3FB58E', '#6E9BE8', '#B57BFF', '#F0607E', '#7B3F1E'];
-const PAPIERS = ['#ffd6e0', '#fde9b8', '#cdeee0', '#d6e4ff', '#eadcff', '#fefaf4'];
+const RUBANS = ['#d9332b', '#E8843A', '#F5C97A', '#3FB58E', '#1f6b4a', '#6E9BE8', '#2b3a7a', '#B57BFF', '#F0607E', '#7B3F1E', '#fff4e2'];
+const PAPIERS = ['#ffd6e0', '#fde9b8', '#cdeee0', '#d6e4ff', '#eadcff', '#fefaf4', '#c8372d', '#1f5c45', '#2c3568', '#d3a56c'];
+const MOTIFS = [['uni', 'Uni'], ['pois', 'Pois'], ['rayures', 'Rayures'], ['vichy', 'Vichy'], ['etoiles', 'Étoiles'], ['coeurs', 'Cœurs']];
+const NOEUDS = [['classique', 'Classique'], ['royal', 'Royal'], ['pompon', 'Pompon']];
+const DECOS = [['fleurs', '🌸', 'Fleurs séchées'], ['feuillage', '🌿', 'Eucalyptus'], ['lumieres', '✨', 'Guirlande lumineuse'], ['sucettes', '🍭', 'Sucettes'], ['bonbons', '🍬', 'Papillotes'], ['confettis', '🎊', 'Confettis']];
+const AMBIANCES = [['boutique', '🏠', 'Boutique'], ['fete', '🎈', 'Fête'], ['noel', '🎄', 'Noël'], ['amour', '💝', 'Amour'], ['nuit', '🌙', 'Nuit étoilée']];
+// Un style complet en un clic : tout reste modifiable ensuite.
+const STYLES = [
+  { nom: 'Confiserie', ruban: '#d9332b', papier: '#ffd6e0', motif: 'rayures', noeud: 'classique', deco: ['sucettes', 'bonbons', 'feuillage'], ambiance: 'boutique' },
+  { nom: 'Champêtre', ruban: '#fff4e2', papier: '#cdeee0', motif: 'vichy', noeud: 'classique', deco: ['fleurs', 'feuillage'], ambiance: 'boutique' },
+  { nom: 'Anniversaire', ruban: '#6E9BE8', papier: '#fde9b8', motif: 'pois', noeud: 'pompon', deco: ['confettis', 'sucettes', 'bonbons'], ambiance: 'fete' },
+  { nom: 'Temps des Fêtes', ruban: '#d9332b', papier: '#1f5c45', motif: 'etoiles', noeud: 'royal', deco: ['lumieres', 'sucettes', 'feuillage'], ambiance: 'noel' },
+  { nom: 'Coup de cœur', ruban: '#F0607E', papier: '#fefaf4', motif: 'coeurs', noeud: 'royal', deco: ['fleurs', 'bonbons'], ambiance: 'amour' },
+  { nom: 'Mille et une nuits', ruban: '#F5C97A', papier: '#2c3568', motif: 'etoiles', noeud: 'pompon', deco: ['lumieres', 'feuillage'], ambiance: 'nuit' },
+];
 
 /* ------------------------------------------------------------------ */
-/* Dessin de l’emballage (SVG 600 × 600)                                */
+/* Dessin de secours (SVG 600 × 600), si la 3D n’est pas disponible     */
 /* ------------------------------------------------------------------ */
 // Emplacements des produits pour chaque emballage, dans l’ordre de remplissage : [x, y, taille].
 const EMPLACEMENTS = {
@@ -144,7 +157,7 @@ export function svgEmballage(type, items, { ruban = RUBANS[0], papier = PAPIERS[
 /* ------------------------------------------------------------------ */
 /* Boutique                                                             */
 /* ------------------------------------------------------------------ */
-export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, adresse }) {
+export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, adresse, calme = false }) {
   const racine = document.getElementById('boutique');
   const tiroir = document.getElementById('tiroir-panier');
   const PRODUITS = escales.flatMap(e => e.produits.map((p, i) => ({ pid: `${e.id}-${i}`, e, p, prix: PRIX[p.nom] ?? 4.99 })));
@@ -157,6 +170,7 @@ export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, ad
     lignes: (lu.lignes || []).filter(l => PAR_PID[l.pid]),
     emballage: lu.emballage || 'panier', ruban: lu.ruban || RUBANS[0], papier: lu.papier || PAPIERS[0],
     message: lu.message || '', stickers: lu.stickers ?? true,
+    motif: lu.motif || 'pois', noeud: lu.noeud || 'royal', deco: lu.deco || ['fleurs', 'feuillage'], ambiance: lu.ambiance || 'boutique',
   };
   const sauver = () => localStorage.setItem(CLE, JSON.stringify(etat));
   const filtre = { sel: 'tout', pays: 'tout', q: '', tri: 'pays' };
@@ -166,7 +180,7 @@ export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, ad
   const sousTotal = () => etat.lignes.reduce((a, l) => a + l.qte * PAR_PID[l.pid].prix, 0);
   const emb = () => EMBALLAGES.find(x => x.id === etat.emballage);
   const total = () => sousTotal() + (etat.lignes.length ? emb().prix : 0);
-  const articlesVisuels = () => etat.lignes.flatMap(l => { const x = PAR_PID[l.pid]; return Array(l.qte).fill({ img: x.p.img, emoji: x.p.emoji, nom: x.p.nom }); });
+  const articlesVisuels = () => etat.lignes.flatMap(l => { const x = PAR_PID[l.pid]; return Array(l.qte).fill({ pid: l.pid, saveur: l.saveur, img: x.p.img, emoji: x.p.emoji || '🍬', nom: x.p.nom, marque: x.p.marque || '' }); });
   const drapeaux = () => [...new Set(etat.lignes.map(l => PAR_PID[l.pid].e.drapeau))];
 
   function ajouter(pid, saveur, qte = 1) {
@@ -268,29 +282,47 @@ export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, ad
   }
 
   /* ----- Atelier d’emballage ----- */
+  let vue3d = null, sans3d = false, chargement = null; // la scène 3D reste vivante d’un réglage à l’autre
+  const styleActif = st => ['ruban', 'papier', 'motif', 'noeud', 'ambiance'].every(k => st[k] === etat[k]) && [...st.deco].sort().join() === [...etat.deco].sort().join();
+  const dessiner = () => {
+    const table = racine.querySelector('.at-table'); if (!table) return;
+    const items = articlesVisuels(), options = { ruban: etat.ruban, papier: etat.papier, message: etat.message, drapeaux: drapeaux(), stickers: etat.stickers };
+    if (vue3d) { table.classList.remove('charge'); vue3d.monter(table); return vue3d.maj({ ...options, type: etat.emballage, nom: emb().nom, items, motif: etat.motif, noeud: etat.noeud, deco: etat.deco, ambiance: etat.ambiance }); }
+    if (sans3d) { table.classList.remove('charge'); table.innerHTML = svgEmballage(etat.emballage, items, options); return; }
+    chargement ||= import('./emballage3d.js').then(m => document.fonts.ready.then(() => { vue3d = m.creerAtelier3D({ calme, onProduit: p => { son?.pop(); glou?.dire(`${p.nom} ${PAR_PID[p.pid]?.e.drapeau || ''}`, { duree: 2200 }); } }); }))
+      .catch(e => { console.warn('Atelier 3D indisponible, dessin de secours :', e); sans3d = true; }).then(() => { if (page === 'atelier') dessiner(); });
+  };
+  const choix = (liste, actif, attr) => liste.map(([k, a, b]) => `<button class="at-choix ${actif(k) ? 'on' : ''}" data-${attr}="${k}" aria-pressed="${actif(k)}">${b ? `<span>${a}</span> ${b}` : a}</button>`).join('');
+  const pastilles = (liste, actif, attr, nom) => liste.map(c => `<button class="at-pastille ${c === actif ? 'on' : ''}" data-${attr}="${c}" style="--p:${c}" aria-label="${nom} ${c}" aria-pressed="${c === actif}"></button>`).join('');
   function rendreAtelier() {
-    const m = emb(), n = nbArticles(), items = articlesVisuels();
-    contenu.innerHTML = `
-      <section class="bq-atelier">
-        <div class="at-scene">
-          <div class="at-table">${svgEmballage(m.id, items, { ruban: etat.ruban, papier: etat.papier, message: etat.message, drapeaux: drapeaux(), stickers: etat.stickers })}</div>
-          ${n ? '' : `<div class="at-vide"><p>Votre ${m.nom.toLowerCase()} est encore vide.</p><button class="btn btn-or" data-bq-page="catalogue">🍬 Choisir des produits</button> <button class="btn bq-btn-clair" data-bq-surprise>✨ Remplir pour moi</button></div>`}
-          <div class="at-jauge ${n > m.capacite ? 'trop' : ''}"><span style="width:${Math.min(100, n / m.capacite * 100)}%"></span><em>${n} / ${m.capacite} places${n > m.capacite ? ` · ${n - m.capacite} article${n - m.capacite > 1 ? 's' : ''} ne rentre${n - m.capacite > 1 ? 'nt' : ''} pas : choisissez un plus grand emballage` : ''}</em></div>
-        </div>
-        <div class="at-reglages">
-          <p class="bq-sur">Atelier d’emballage</p>
-          <h1>Comment voulez-vous l’offrir ?</h1>
-          <div class="at-emballages">${EMBALLAGES.map(x => `<button class="at-emb ${x.id === m.id ? 'on' : ''}" data-emballage="${x.id}"><span class="at-emb-e">${x.emoji}</span><strong>${x.nom}</strong><small>${x.capacite} places · ${argent(x.prix)}</small></button>`).join('')}</div>
-          <p class="at-desc">${echap(m.texte)}</p>
-          <h3>Ruban</h3><div class="at-couleurs">${RUBANS.map(c => `<button class="at-pastille ${c === etat.ruban ? 'on' : ''}" data-ruban="${c}" style="--p:${c}" aria-label="Ruban ${c}"></button>`).join('')}</div>
-          <h3>Papier de soie</h3><div class="at-couleurs">${PAPIERS.map(c => `<button class="at-pastille ${c === etat.papier ? 'on' : ''}" data-papier="${c}" style="--p:${c}" aria-label="Papier ${c}"></button>`).join('')}</div>
-          <label class="at-option"><input type="checkbox" data-stickers ${etat.stickers ? 'checked' : ''}> Autocollants des pays (${drapeaux().join(' ') || 'aucun pays encore'})</label>
-          <h3>Petit mot sur l’étiquette</h3>
-          <textarea class="at-message" maxlength="70" rows="2" placeholder="Bon voyage gourmand, Léa !">${echap(etat.message)}</textarea>
-          <div class="at-recap"><span>${n} article${n > 1 ? 's' : ''}</span><span>${argent(sousTotal())}</span><span>${echap(m.nom)}</span><span>${n ? argent(m.prix) : '—'}</span><strong>Total</strong><strong>${argent(total())}</strong></div>
-          <div class="at-actions"><button class="btn btn-or" data-bq-tiroir>🛒 Voir le panier</button><button class="btn bq-btn-clair" data-bq-photo>📷 Enregistrer l’image</button></div>
-        </div>
-      </section>`;
+    const m = emb(), n = nbArticles(), trop = n - m.capacite;
+    if (!contenu.querySelector('.bq-atelier')) contenu.innerHTML = `<section class="bq-atelier">
+      <div class="at-scene">
+        <div class="at-cadre"><div class="at-table charge"></div>
+          <div class="at-outils"><button data-at-tourner="-1" aria-label="Tourner à gauche">↺</button><button data-at-tourner="1" aria-label="Tourner à droite">↻</button><button data-at-zoom="1" aria-label="Rapprocher">＋</button><button data-at-zoom="-1" aria-label="Éloigner">−</button></div>
+          <div class="at-vide-zone"></div></div>
+        <div class="at-jauge"></div>
+        <p class="at-astuce">Faites glisser pour tourner autour, touchez un paquet pour le faire sauter. Les paquets illustrent la gamme ; la saveur retenue est celle du panier.</p>
+      </div>
+      <div class="at-reglages"><div class="at-haut"></div>
+        <h3>Petit mot sur l’étiquette</h3><textarea class="at-message" maxlength="70" rows="2" placeholder="Bon voyage gourmand, Léa !">${echap(etat.message)}</textarea>
+        <div class="at-bas"></div></div></section>`;
+    const q = c => contenu.querySelector(c);
+    q('.at-vide-zone').innerHTML = n ? '' : `<div class="at-vide"><p>Votre ${m.nom.toLowerCase()} est encore vide.</p><button class="btn btn-or" data-bq-page="catalogue">🍬 Choisir des produits</button> <button class="btn bq-btn-clair" data-bq-surprise>✨ Remplir pour moi</button></div>`;
+    q('.at-jauge').className = `at-jauge ${trop > 0 ? 'trop' : ''}`;
+    q('.at-jauge').innerHTML = `<span style="width:${Math.min(100, n / m.capacite * 100)}%"></span><em>${n} / ${m.capacite} places${trop > 0 ? ` · ${trop} article${trop > 1 ? 's' : ''} ne rentre${trop > 1 ? 'nt' : ''} pas : choisissez un plus grand emballage` : ''}</em>`;
+    q('.at-haut').innerHTML = `<p class="bq-sur">Atelier d’emballage</p>
+      <h1>Comment voulez-vous l’offrir ?</h1>
+      <div class="at-emballages">${EMBALLAGES.map(x => `<button class="at-emb ${x.id === m.id ? 'on' : ''}" data-emballage="${x.id}"><span class="at-emb-e">${x.emoji}</span><strong>${x.nom}</strong><small>${x.capacite} places · ${argent(x.prix)}</small></button>`).join('')}</div>
+      <p class="at-desc">${echap(m.texte)}</p>
+      <h3>Un style tout prêt</h3><div class="at-styles">${STYLES.map((st, i) => `<button class="at-style ${styleActif(st) ? 'on' : ''}" data-at-style="${i}" style="--r:${st.ruban};--p:${st.papier}"><i></i>${st.nom}</button>`).join('')}</div>
+      <h3>Ruban et nœud</h3><div class="at-couleurs">${pastilles(RUBANS, etat.ruban, 'ruban', 'Ruban')}</div><div class="at-liste">${choix(NOEUDS, k => k === etat.noeud, 'at-noeud')}</div>
+      <h3>Papier</h3><div class="at-couleurs">${pastilles(PAPIERS, etat.papier, 'papier', 'Papier')}</div><div class="at-liste">${choix(MOTIFS, k => k === etat.motif, 'at-motif')}</div>
+      <h3>Décorations</h3><div class="at-liste">${choix(DECOS, k => etat.deco.includes(k), 'at-deco')}<button class="at-choix ${etat.stickers ? 'on' : ''}" data-at-drapeaux aria-pressed="${etat.stickers}"><span>${drapeaux()[0] || '🏳️'}</span> Drapeaux des pays</button></div>
+      <h3>Décor</h3><div class="at-liste">${choix(AMBIANCES, k => k === etat.ambiance, 'at-ambiance')}</div>`;
+    q('.at-bas').innerHTML = `<div class="at-recap"><span>${n} article${n > 1 ? 's' : ''}</span><span>${argent(sousTotal())}</span><span>${echap(m.nom)}, décorations comprises</span><span>${n ? argent(m.prix) : '—'}</span><strong>Total</strong><strong>${argent(total())}</strong></div>
+      <div class="at-actions"><button class="btn btn-or" data-bq-tiroir>🛒 Voir le panier</button><button class="btn bq-btn-clair" data-bq-photo>📷 Enregistrer l’image</button></div>`;
+    dessiner();
   }
 
   /* ----- Tiroir du panier ----- */
@@ -335,7 +367,9 @@ export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, ad
     ouvrir('atelier');
   }
 
+  function telecharger(url) { const a = document.createElement('a'); a.download = `ptit-glouton-${etat.emballage}.png`; a.href = url; a.click(); }
   async function photo() {
+    if (vue3d) return telecharger(vue3d.photo());
     const svg = racine.querySelector('.emballage-svg'); if (!svg) return;
     const clone = svg.cloneNode(true);
     await Promise.all([...clone.querySelectorAll('image')].map(async im => {
@@ -349,7 +383,7 @@ export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, ad
     const x = c.getContext('2d'); const g = x.createRadialGradient(600, 500, 100, 600, 600, 900); g.addColorStop(0, '#fff8ec'); g.addColorStop(1, '#f1dcb8');
     x.fillStyle = g; x.fillRect(0, 0, 1200, 1200); x.drawImage(img, 0, 0, 1200, 1200);
     URL.revokeObjectURL(url);
-    const a = document.createElement('a'); a.download = `ptit-glouton-${etat.emballage}.png`; a.href = c.toDataURL('image/png'); a.click();
+    telecharger(c.toDataURL('image/png'));
   }
 
   function texteBon() {
@@ -360,7 +394,7 @@ export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, ad
 
   /* ----- Navigation ----- */
   function ouvrir(p = 'catalogue', { pays } = {}) {
-    page = p;
+    page = p; if (p !== 'atelier') vue3d?.arreter();
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     if (pays) { filtre.pays = pays; filtre.sel = 'tout'; filtre.tri = 'pays'; filtre.q = ''; }
     racine.querySelectorAll('[data-bq-page]').forEach(b => b.classList.toggle('on', b.dataset.bqPage === p));
@@ -371,6 +405,7 @@ export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, ad
     history.replaceState(null, '', '#boutique' + (p === 'atelier' ? '-atelier' : ''));
   }
   function fermer() {
+    vue3d?.arreter();
     racine.classList.remove('ouvert'); document.body.classList.remove('boutique-ouverte');
     setTimeout(() => { racine.hidden = true; }, 350);
     fermerTiroir();
@@ -394,6 +429,13 @@ export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, ad
     const em = t.closest('[data-emballage]'); if (em) { etat.emballage = em.dataset.emballage; sauver(); majCompteurs(); son?.whoosh(); rendreAtelier(); return rendreTiroir(); }
     const ru = t.closest('[data-ruban]'); if (ru) { etat.ruban = ru.dataset.ruban; sauver(); return rendreAtelier(); }
     const pa = t.closest('[data-papier]'); if (pa) { etat.papier = pa.dataset.papier; sauver(); return rendreAtelier(); }
+    const regler = (attr, cle) => { const b = t.closest(`[data-${attr}]`); if (!b) return false; etat[cle] = b.getAttribute(`data-${attr}`); sauver(); son?.pop(); rendreAtelier(); return true; };
+    if (regler('at-noeud', 'noeud') || regler('at-motif', 'motif') || regler('at-ambiance', 'ambiance')) return;
+    const de = t.closest('[data-at-deco]'); if (de) { const k = de.dataset.atDeco; etat.deco = etat.deco.includes(k) ? etat.deco.filter(d => d !== k) : [...etat.deco, k]; sauver(); son?.pop(); return rendreAtelier(); }
+    if (t.closest('[data-at-drapeaux]')) { etat.stickers = !etat.stickers; sauver(); son?.pop(); return rendreAtelier(); }
+    const st = t.closest('[data-at-style]'); if (st) { const { nom, ...r } = STYLES[+st.dataset.atStyle]; Object.assign(etat, r, { deco: [...r.deco] }); sauver(); son?.whoosh(); return rendreAtelier(); }
+    const to = t.closest('[data-at-tourner]'); if (to) return vue3d?.tourner(+to.dataset.atTourner * .5);
+    const zo = t.closest('[data-at-zoom]'); if (zo) return vue3d?.zoomer(+zo.dataset.atZoom);
     if (t.closest('[data-bq-photo]')) return photo();
     const q = t.closest('[data-qte]'); if (q) return changerQte(+q.dataset.qte, +q.dataset.d);
     if (t.closest('[data-ti-vider]')) { etat.lignes = []; sauver(); majCompteurs(); rendreTiroir(); if (page === 'atelier') rendreAtelier(); else rendreCatalogue(); return; }
@@ -408,15 +450,12 @@ export function creerBoutique({ escales, selections, glou, son, ouvrirEscale, ad
       rendreCatalogue(); const r = racine.querySelector('.bq-recherche'); r.focus(); r.setSelectionRange(pos, pos);
     }
     if (ev.target.matches('.at-message')) {
-      etat.message = ev.target.value; sauver();
-      const scene = racine.querySelector('.at-table');
-      scene.innerHTML = svgEmballage(etat.emballage, articlesVisuels(), { ruban: etat.ruban, papier: etat.papier, message: etat.message, drapeaux: drapeaux(), stickers: etat.stickers });
-      scene.classList.add('fige');
+      etat.message = ev.target.value; sauver(); dessiner();
+      if (sans3d) racine.querySelector('.at-table').classList.add('fige');
     }
   });
   racine.addEventListener('change', ev => {
     if (ev.target.matches('[data-bq-tri]')) { filtre.tri = ev.target.value; rendreCatalogue(); }
-    if (ev.target.matches('[data-stickers]')) { etat.stickers = ev.target.checked; sauver(); rendreAtelier(); }
   });
   addEventListener('keydown', ev => {
     if (ev.key !== 'Escape' || document.querySelector('dialog[open]')) return;

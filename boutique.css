@@ -82,10 +82,27 @@ body.boutique-ouverte .topbar, body.boutique-ouverte .dock, body.boutique-ouvert
 .bq-pied { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 30px clamp(14px, 4vw, 48px) 120px; background: var(--choco-fonce); color: var(--creme); font-size: .9rem; line-height: 1.6; }
 
 /* Atelier */
-.bq-atelier { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(18px, 3vw, 36px); margin-top: 24px; align-items: start; }
+.bq-atelier { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); margin-top: 24px; align-items: start; }
 .at-scene { position: sticky; top: 80px; }
 .at-table { position: relative; aspect-ratio: 1; border-radius: 32px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #fffaf0, #f1dcb8 75%); box-shadow: inset 0 -30px 60px rgba(123,63,30,.12), 0 10px 30px rgba(123,63,30,.12); }
-.at-table::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: linear-gradient(#d4a96a, #b98a4f); }
+.at-canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; cursor: grab; }
+.at-canvas:active { cursor: grabbing; }
+.at-canvas:focus-visible { outline: 3px solid var(--orange); outline-offset: -4px; }
+.at-table.charge::after { content: "Glou déroule le papier…"; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 1.2rem; }
+.at-cadre { position: relative; }
+.at-outils { position: absolute; right: 12px; top: 12px; display: grid; gap: 6px; }
+.at-outils button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(254,250,244,.9); color: var(--choco-fonce); font-size: 1.15rem; font-weight: 800; box-shadow: 0 3px 10px rgba(74,36,17,.22); }
+.at-outils button:hover { background: #fff; }
+.at-astuce { margin: 8px 4px 0; font-size: .82rem; opacity: .75; text-align: center; }
+.at-styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.at-style { position: relative; display: flex; align-items: flex-end; min-height: 76px; padding: 8px 10px; border: 2px solid rgba(123,63,30,.14); border-radius: 16px; background: var(--blanc); color: inherit; font-weight: 800; font-size: .8rem; text-align: left; line-height: 1.1; overflow: hidden; }
+.at-style i { position: absolute; inset: 0 0 auto; height: 36px; background: linear-gradient(var(--r), var(--r)) 50% 0 / 14px 100% no-repeat, linear-gradient(var(--r), var(--r)) 0 50% / 100% 9px no-repeat, var(--p); }
+.at-style.on { border-color: var(--orange); box-shadow: 0 6px 18px rgba(232,132,58,.25); }
+.at-liste { display: flex; flex-wrap: wrap; gap: 7px; }
+.at-couleurs + .at-liste { margin-top: 10px; }
+.at-choix { padding: .5em .9em; border: 2px solid rgba(123,63,30,.16); border-radius: 999px; background: var(--blanc); color: inherit; font-weight: 700; font-size: .86rem; }
+.at-choix span { font-family: "Noto Color Emoji", "Segoe UI Emoji", sans-serif; }
+.at-choix.on { border-color: var(--orange); background: #ffe9cd; }
 .emballage-svg { position: relative; width: 100%; height: 100%; display: block; }
 .emballage-svg .it { animation: tombe .7s cubic-bezier(.3,1.4,.5,1) both; }
 .at-table.fige .emballage-svg .it { animation: none; }
@@ -112,8 +129,6 @@ body.boutique-ouverte .topbar, body.boutique-ouverte .dock, body.boutique-ouvert
 .at-couleurs { display: flex; flex-wrap: wrap; gap: 8px; }
 .at-pastille { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--blanc); background: var(--p); box-shadow: 0 0 0 1px rgba(123,63,30,.25); transition: transform .15s; }
 .at-pastille.on { box-shadow: 0 0 0 3px var(--choco); transform: scale(1.12); }
-.at-option { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 700; }
-.at-option input { width: 18px; height: 18px; accent-color: var(--orange); }
 .at-message { width: 100%; padding: .7em 1em; border-radius: 16px; border: 2px solid rgba(123,63,30,.18); background: var(--blanc); font: inherit; resize: vertical; }
 .at-recap { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 18px 0 0; padding: 14px 16px; border-radius: 18px; background: var(--blanc); }
 .at-recap strong { font-family: var(--display); font-size: 1.2rem; padding-top: 6px; border-top: 1px dashed rgba(123,63,30,.25); }
@@ -175,8 +190,13 @@ body.boutique-ouverte .topbar, body.boutique-ouverte .dock, body.boutique-ouvert
 @media (max-width: 900px) {
   .bq-hero { grid-template-columns: 1fr; }
   .bq-hero-emb { display: none; }
-  .bq-atelier { grid-template-columns: 1fr; }
-  .at-scene { position: static; }
+  .bq-atelier { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+  .at-scene { display: contents; }
+  .at-cadre { position: sticky; top: 76px; z-index: 3; }
+  .at-table { aspect-ratio: auto; height: min(100vw, 46vh); border-radius: 22px; }
+  .at-jauge { margin-top: 0; height: auto; min-height: 30px; }
+  .at-jauge em { white-space: normal; line-height: 1.3; padding: 7px 14px; }
+  .at-outils { right: 8px; top: 8px; }
   .bq-pied { grid-template-columns: 1fr; }
   .bq-marque span { display: none; }
 }
@@ -193,5 +213,6 @@ body.boutique-ouverte .topbar, body.boutique-ouverte .dock, body.boutique-ouvert
   .bq-achat { flex-direction: column; align-items: stretch; }
   .bq-groupe > header { flex-wrap: wrap; }
   .at-emballages { grid-template-columns: repeat(3, 1fr); }
+  .at-cadre { top: 104px; }
 }
 @media (max-width: 640px) { body.boutique-ouverte .glou-zone { width: 64px; left: 6px; bottom: 6px; } }
